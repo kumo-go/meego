@@ -26,6 +26,7 @@ import (
 	"strings"
 	"sync"
 
+	conf "github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/core/logs"
 	"github.com/kumo-go/meego/core/utils"
 )
@@ -54,7 +55,7 @@ func ExecuteTemplate(wr io.Writer, name string, data interface{}) error {
 // writing the output to wr.
 // A template will be executed safely in parallel.
 func ExecuteViewPathTemplate(wr io.Writer, name string, viewPath string, data interface{}) error {
-	if BConfig.RunMode == DEV {
+	if BConfig.RunMode == conf.DEV {
 		templatesLock.RLock()
 		defer templatesLock.RUnlock()
 	}

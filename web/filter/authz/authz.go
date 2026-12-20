@@ -44,7 +44,7 @@ import (
 
 	"github.com/casbin/casbin"
 
-	"github.com/kumo-go/meego/server/web"
+	"github.com/kumo-go/meego/web"
 	"github.com/kumo-go/meego/web/context"
 )
 

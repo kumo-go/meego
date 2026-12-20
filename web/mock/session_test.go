@@ -21,7 +21,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/server/web"
+	"github.com/kumo-go/meego/web"
 )
 
 func TestSessionProvider(t *testing.T) {

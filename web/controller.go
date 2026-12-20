@@ -30,6 +30,7 @@ import (
 	"strings"
 	"sync"
 
+	conf "github.com/kumo-go/meego/config"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/kumo-go/meego/web/context"
@@ -341,7 +342,7 @@ func (c *Controller) renderTemplate() (bytes.Buffer, error) {
 	if c.TplPrefix != "" {
 		c.TplName = c.TplPrefix + c.TplName
 	}
-	if BConfig.RunMode == DEV {
+	if BConfig.RunMode == conf.DEV {
 		buildFiles := []string{c.TplName}
 		if c.Layout != "" {
 			buildFiles = append(buildFiles, c.Layout)
@@ -447,7 +448,7 @@ func (c *Controller) Resp(data interface{}) error {
 // ServeJSON sends a json response with encoding charset.
 func (c *Controller) ServeJSON(encoding ...bool) error {
 	var (
-		hasIndent   = BConfig.RunMode != PROD
+		hasIndent   = BConfig.RunMode != conf.PROD
 		hasEncoding = len(encoding) > 0 && encoding[0]
 	)
 
@@ -456,13 +457,13 @@ func (c *Controller) ServeJSON(encoding ...bool) error {
 
 // ServeJSONP sends a jsonp response.
 func (c *Controller) ServeJSONP() error {
-	hasIndent := BConfig.RunMode != PROD
+	hasIndent := BConfig.RunMode != conf.PROD
 	return c.Ctx.Output.JSONP(c.Data["jsonp"], hasIndent)
 }
 
 // ServeXML sends xml response.
 func (c *Controller) ServeXML() error {
-	hasIndent := BConfig.RunMode != PROD
+	hasIndent := BConfig.RunMode != conf.PROD
 	return c.Ctx.Output.XML(c.Data["xml"], hasIndent)
 }
 
@@ -473,7 +474,7 @@ func (c *Controller) ServeYAML() error {
 
 // ServeFormatted serve YAML, XML OR JSON, depending on the value of the Accept header
 func (c *Controller) ServeFormatted(encoding ...bool) error {
-	hasIndent := BConfig.RunMode != PROD
+	hasIndent := BConfig.RunMode != conf.PROD
 	hasEncoding := len(encoding) > 0 && encoding[0]
 	return c.Ctx.Output.ServeFormatted(c.Data, hasIndent, hasEncoding)
 }

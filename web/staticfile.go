@@ -27,6 +27,7 @@ import (
 	"time"
 
 	lru "github.com/hashicorp/golang-lru"
+	conf "github.com/kumo-go/meego/config"
 
 	"github.com/kumo-go/meego/core/logs"
 	"github.com/kumo-go/meego/web/context"
@@ -50,7 +51,7 @@ func serverStaticRouter(ctx *context.Context) {
 	}
 
 	if filePath == "" || fileInfo == nil {
-		if BConfig.RunMode == DEV {
+		if BConfig.RunMode == conf.DEV {
 			logs.Warn("Can't find/open the file:", filePath, err)
 		}
 		http.NotFound(ctx.ResponseWriter, ctx.Request)
@@ -82,7 +83,7 @@ func serverStaticRouter(ctx *context.Context) {
 	}
 	b, n, sch, reader, err := openFile(filePath, fileInfo, acceptEncoding)
 	if err != nil {
-		if BConfig.RunMode == DEV {
+		if BConfig.RunMode == conf.DEV {
 			logs.Warn("Can't compress the file:", filePath, err)
 		}
 		http.NotFound(ctx.ResponseWriter, ctx.Request)

@@ -28,6 +28,7 @@ import (
 	"sync"
 	"time"
 
+	conf "github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/core/logs"
 	"github.com/kumo-go/meego/core/utils"
 	beecontext "github.com/kumo-go/meego/web/context"
@@ -171,7 +172,7 @@ type ControllerRegister struct {
 	// keep registered chain and build it when serve http
 	filterChains []filterChainConfig
 
-	cfg *Config
+	cfg *conf.Config
 }
 
 // NewControllerRegister returns a new ControllerRegister.
@@ -181,7 +182,7 @@ func NewControllerRegister() *ControllerRegister {
 	return NewControllerRegisterWithCfg(BeeApp.Cfg)
 }
 
-func NewControllerRegisterWithCfg(cfg *Config) *ControllerRegister {
+func NewControllerRegisterWithCfg(cfg *conf.Config) *ControllerRegister {
 	res := &ControllerRegister{
 		routers:  make(map[string]*Tree),
 		policies: make(map[string]*Tree),
@@ -1025,7 +1026,7 @@ func (p *ControllerRegister) serveHttp(ctx *beecontext.Context) {
 
 	ctx.Output.EnableGzip = p.cfg.EnableGzip
 
-	if p.cfg.RunMode == DEV {
+	if p.cfg.RunMode == conf.DEV {
 		ctx.Output.Header("Server", p.cfg.ServerName)
 	}
 
@@ -1289,7 +1290,7 @@ Admin:
 		}
 	}
 
-	if p.cfg.RunMode == DEV && !p.cfg.Log.AccessLogs {
+	if p.cfg.RunMode == conf.DEV && !p.cfg.Log.AccessLogs {
 		match := map[bool]string{true: "match", false: "nomatch"}
 		devInfo := fmt.Sprintf("|%15s|%s %3d %s|%13s|%8s|%s %-7s %s %-3s",
 			ctx.Input.IP(),

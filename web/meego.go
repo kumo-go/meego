@@ -20,13 +20,6 @@ import (
 	"sync"
 )
 
-const (
-	// DEV is for develop
-	DEV = "dev"
-	// PROD is for production
-	PROD = "prod"
-)
-
 // M is Map shortcut
 type M map[string]interface{}
 

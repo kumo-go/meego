@@ -74,7 +74,7 @@ import (
 
 	"github.com/kumo-go/meego/core/logs"
 	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/server/web"
+	"github.com/kumo-go/meego/web"
 	"github.com/kumo-go/meego/web/context"
 )
 

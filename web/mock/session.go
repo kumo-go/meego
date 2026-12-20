@@ -20,7 +20,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/kumo-go/meego/server/web"
+	"github.com/kumo-go/meego/web"
 	"github.com/kumo-go/meego/web/session"
 )
 

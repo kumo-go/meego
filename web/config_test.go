@@ -19,6 +19,7 @@ import (
 	"reflect"
 	"testing"
 
+	conf "github.com/kumo-go/meego/config"
 	beeJson "github.com/kumo-go/meego/core/config/json"
 )
 
@@ -37,7 +38,7 @@ func TestLoadAppConfig(t *testing.T) {
 }
 
 func TestAssignConfig_01(t *testing.T) {
-	_BConfig := &Config{}
+	_BConfig := &conf.Config{}
 	_BConfig.AppName = "beego_test"
 	jcf := &beeJson.JSONConfig{}
 	ac, _ := jcf.ParseData([]byte(`{"AppName":"beego_json"}`))
@@ -49,7 +50,7 @@ func TestAssignConfig_01(t *testing.T) {
 }
 
 func TestAssignConfig_02(t *testing.T) {
-	_BConfig := &Config{}
+	_BConfig := &conf.Config{}
 	bs, _ := json.Marshal(newBConfig())
 
 	jsonMap := M{}

@@ -21,7 +21,7 @@ import (
 	logKit "github.com/go-kit/log"
 	"github.com/opentracing/opentracing-go"
 
-	"github.com/kumo-go/meego/server/web"
+	"github.com/kumo-go/meego/web"
 	beegoCtx "github.com/kumo-go/meego/web/context"
 )
 

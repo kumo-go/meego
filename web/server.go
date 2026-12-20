@@ -28,6 +28,7 @@ import (
 	"text/template"
 	"time"
 
+	conf "github.com/kumo-go/meego/config"
 	"golang.org/x/crypto/acme/autocert"
 
 	"github.com/kumo-go/meego/core/logs"
@@ -50,7 +51,7 @@ func init() {
 type HttpServer struct {
 	Handlers           *ControllerRegister
 	Server             *http.Server
-	Cfg                *Config
+	Cfg                *conf.Config
 	LifeCycleCallbacks []LifeCycleCallback
 }
 
@@ -62,7 +63,7 @@ func NewHttpSever() *HttpServer {
 }
 
 // NewHttpServerWithCfg will create an sever with specific cfg
-func NewHttpServerWithCfg(cfg *Config) *HttpServer {
+func NewHttpServerWithCfg(cfg *conf.Config) *HttpServer {
 	cr := NewControllerRegisterWithCfg(cfg)
 	app := &HttpServer{
 		Handlers: cr,

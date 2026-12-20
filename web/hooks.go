@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"path/filepath"
 
+	conf "github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/core/logs"
 	"github.com/kumo-go/meego/web/context"
 	"github.com/kumo-go/meego/web/session"
@@ -79,7 +80,7 @@ func registerSession() error {
 func registerTemplate() error {
 	defer lockViewPaths()
 	if err := AddViewPath(BConfig.WebConfig.ViewsPath); err != nil {
-		if BConfig.RunMode == DEV {
+		if BConfig.RunMode == conf.DEV {
 			logs.Warn(err)
 		}
 		return err

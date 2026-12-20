@@ -33,7 +33,7 @@ It is inspired by Tornado, Sinatra and Flask. beego has some Go-specific feature
 ```go
 package main
 
-import "github.com/kumo-go/meego/server/web"
+import "github.com/kumo-go/meego/web"
 
 func main() {
 	web.Run()

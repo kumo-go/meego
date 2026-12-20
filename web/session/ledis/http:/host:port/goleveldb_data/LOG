@@ -13,3 +13,57 @@
 01:26:52.109068 version@stat F·[] S·0B[] Sc·[]
 01:26:52.152269 db@janitor F·2 G·0
 01:26:52.152360 db@open done T·43.91125ms
+=============== Dec 21, 2026 (CST) ===============
+04:56:17.708790 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+04:56:17.710109 version@stat F·[] S·0B[] Sc·[]
+04:56:17.710148 db@open opening
+04:56:17.710267 journal@recovery F·1
+04:56:17.710489 journal@recovery recovering @2
+04:56:17.710917 version@stat F·[] S·0B[] Sc·[]
+04:56:17.739069 db@janitor F·2 G·0
+04:56:17.739790 db@open done T·29.621584ms
+=============== Dec 21, 2026 (CST) ===============
+04:56:34.324033 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+04:56:34.324552 version@stat F·[] S·0B[] Sc·[]
+04:56:34.324561 db@open opening
+04:56:34.324597 journal@recovery F·1
+04:56:34.324749 journal@recovery recovering @4
+04:56:34.325168 version@stat F·[] S·0B[] Sc·[]
+04:56:34.356256 db@janitor F·2 G·0
+04:56:34.356347 db@open done T·31.772875ms
+=============== Dec 21, 2026 (CST) ===============
+05:08:33.157574 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+05:08:33.158464 version@stat F·[] S·0B[] Sc·[]
+05:08:33.158478 db@open opening
+05:08:33.158549 journal@recovery F·1
+05:08:33.158927 journal@recovery recovering @6
+05:08:33.159575 version@stat F·[] S·0B[] Sc·[]
+05:08:33.174961 db@janitor F·2 G·0
+05:08:33.174990 db@open done T·16.501708ms
+=============== Dec 21, 2026 (CST) ===============
+05:10:52.416357 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+05:10:52.416969 version@stat F·[] S·0B[] Sc·[]
+05:10:52.416980 db@open opening
+05:10:52.417026 journal@recovery F·1
+05:10:52.417218 journal@recovery recovering @8
+05:10:52.417616 version@stat F·[] S·0B[] Sc·[]
+05:10:52.445018 db@janitor F·2 G·0
+05:10:52.445061 db@open done T·28.069458ms
+=============== Dec 21, 2026 (CST) ===============
+05:11:26.804507 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+05:11:26.805412 version@stat F·[] S·0B[] Sc·[]
+05:11:26.805432 db@open opening
+05:11:26.805507 journal@recovery F·1
+05:11:26.805803 journal@recovery recovering @10
+05:11:26.806384 version@stat F·[] S·0B[] Sc·[]
+05:11:26.836139 db@janitor F·2 G·0
+05:11:26.836208 db@open done T·30.750291ms
+=============== Dec 21, 2026 (CST) ===============
+05:12:08.919235 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+05:12:08.919812 version@stat F·[] S·0B[] Sc·[]
+05:12:08.919825 db@open opening
+05:12:08.919869 journal@recovery F·1
+05:12:08.920083 journal@recovery recovering @12
+05:12:08.920384 version@stat F·[] S·0B[] Sc·[]
+05:12:08.942347 db@janitor F·2 G·0
+05:12:08.942380 db@open done T·22.547917ms
