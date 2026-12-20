@@ -147,7 +147,7 @@ func (l *limiter) createBucket(key string) bucket {
 }
 
 func defaultSessionKey(ctx *context.Context) string {
-	return "BEEGO_ALL"
+	return "MEEGO_ALL"
 }
 
 func RemoteIPSessionKey(ctx *context.Context) string {

@@ -62,8 +62,8 @@ func NewDefaultConfig(fun func(*context.Context, *Config)) *Config {
 		WebConfig: WebConfig{
 			AutoRender:             true,
 			EnableDocs:             false,
-			FlashName:              "BEEGO_FLASH",
-			FlashSeparator:         "BEEGOFLASH",
+			FlashName:              "MEEGO_FLASH",
+			FlashSeparator:         "MEEGOFLASH",
 			DirectoryIndex:         false,
 			StaticDir:              map[string]string{"/static": "static"},
 			StaticExtensionsToGzip: []string{".css", ".js"},

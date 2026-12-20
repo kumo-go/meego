@@ -59,8 +59,8 @@ func init() {
 		panic(err)
 	}
 	filename := "app.conf"
-	if os.Getenv("BEEGO_RUNMODE") != "" {
-		filename = os.Getenv("BEEGO_RUNMODE") + ".app.conf"
+	if os.Getenv("MEEGO_RUNMODE") != "" {
+		filename = os.Getenv("MEEGO_RUNMODE") + ".app.conf"
 	}
 	appConfigPath = filepath.Join(WorkPath, "conf", filename)
 	if !utils.FileExists(appConfigPath) {
@@ -159,7 +159,7 @@ func parseConfigForV1(ac config.Configer) {
 	}
 
 	// set the run mode first
-	if envRunMode := os.Getenv("BEEGO_RUNMODE"); envRunMode != "" {
+	if envRunMode := os.Getenv("MEEGO_RUNMODE"); envRunMode != "" {
 		BConfig.RunMode = envRunMode
 	} else if runMode, err := ac.String("RunMode"); runMode != "" && err == nil {
 		BConfig.RunMode = runMode
