@@ -9,7 +9,7 @@ import (
 
 func TestRunDoesNotInitializeModules(t *testing.T) {
 	webDir := filepath.Join("..")
-	cmd := exec.Command("go", "test", "-tags", "moduleinit", "-count=1", "-timeout", "120s", "-run", "^TestInitBeforeHTTPRunDoesNotStartModules$", ".")
+	cmd := exec.Command("go", "test", "-tags", "moduleinit", "-count=1", "-timeout", "120s", "-run", "^TestHttpServerRunDoesNotStartModules$", ".")
 	cmd.Dir = webDir
 	cmd.Env = os.Environ()
 	out, err := cmd.CombinedOutput()
