@@ -140,7 +140,7 @@ func TestGetUint64(t *testing.T) {
 
 func TestAdditionalViewPaths(t *testing.T) {
 	tmpDir := os.TempDir()
-	dir1 := filepath.Join(tmpDir, "_beeTmp", "TestAdditionalViewPaths")
+	dir1 := filepath.Join(tmpDir, "_meeTmp", "TestAdditionalViewPaths")
 	dir2 := filepath.Join(tmpDir, "_beeTmp2", "TestAdditionalViewPaths")
 	defer os.RemoveAll(dir1)
 	defer os.RemoveAll(dir2)

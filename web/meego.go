@@ -103,15 +103,15 @@ func bootModules(r *Registry, app *HttpServer) {
 	}
 }
 
-// TestBeegoInit is for test package init
-func TestBeegoInit(ap string) {
+// TestMeegoInit is for test package init
+func TestMeegoInit(ap string) {
 	path := filepath.Join(ap, "conf", "app.conf")
 	os.Chdir(ap)
-	InitBeegoBeforeTest(path)
+	InitMeegoBeforeTest(path)
 }
 
-// InitBeegoBeforeTest is for test package init
-func InitBeegoBeforeTest(appConfigPath string) {
+// InitMeegoBeforeTest is for test package init
+func InitMeegoBeforeTest(appConfigPath string) {
 	if err := LoadAppConfig(appConfigProvider, appConfigPath); err != nil {
 		panic(err)
 	}
