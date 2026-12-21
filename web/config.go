@@ -114,7 +114,8 @@ func defaultRecoverPanic(ctx *context.Context, cfg *conf.Config) {
 }
 
 func newBConfig() *conf.Config {
-	res := conf.NewDefaultConfig(defaultRecoverPanic)
+	res := conf.InitializeDefaultConfig()
+	res.RecoverFunc = defaultRecoverPanic
 	return res
 }
 

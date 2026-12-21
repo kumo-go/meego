@@ -16,91 +16,62 @@
 package config
 
 import (
-	"crypto/tls"
-	"net/http"
+	_ "embed"
+	"strings"
 
-	beego "github.com/kumo-go/meego"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/kconfig"
+	"github.com/kumo-go/kconfig/identity"
+	"github.com/mitchellh/mapstructure"
 )
 
-func NewDefaultConfig(fun func(*context.Context, *Config)) *Config {
-	res := &Config{
-		AppName:             "meego",
-		RunMode:             DEV,
-		RouterCaseSensitive: true,
-		ServerName:          "beegoServer:" + beego.VERSION,
-		RecoverPanic:        true,
+const unsetConfig = "unsetConfigMagicString"
 
-		CopyRequestBody:    false,
-		EnableGzip:         false,
-		MaxMemory:          1 << 26, // 64MB
-		MaxUploadSize:      1 << 30, // 1GB
-		EnableErrorsShow:   true,
-		EnableErrorsRender: true,
-		Listen: Listen{
-			Graceful:      false,
-			ServerTimeOut: 0,
-			ListenTCP4:    false,
-			EnableHTTP:    true,
-			AutoTLS:       false,
-			Domains:       []string{},
-			TLSCacheDir:   ".",
-			HTTPAddr:      "",
-			HTTPPort:      8080,
-			EnableHTTPS:   false,
-			HTTPSAddr:     "",
-			HTTPSPort:     10443,
-			HTTPSCertFile: "",
-			HTTPSKeyFile:  "",
-			EnableAdmin:   false,
-			AdminAddr:     "",
-			AdminPort:     8088,
-			EnableFcgi:    false,
-			EnableStdIo:   false,
-			ClientAuth:    int(tls.RequireAndVerifyClientCert),
-		},
-		WebConfig: WebConfig{
-			AutoRender:             true,
-			EnableDocs:             false,
-			FlashName:              "MEEGO_FLASH",
-			FlashSeparator:         "MEEGOFLASH",
-			DirectoryIndex:         false,
-			StaticDir:              map[string]string{"/static": "static"},
-			StaticExtensionsToGzip: []string{".css", ".js"},
-			StaticCacheFileSize:    1024 * 100,
-			StaticCacheFileNum:     1000,
-			TemplateLeft:           "{{",
-			TemplateRight:          "}}",
-			ViewsPath:              "views",
-			CommentRouterPath:      "controllers",
-			EnableXSRF:             false,
-			XSRFKey:                "beegoxsrf",
-			XSRFExpire:             0,
-			Session: SessionConfig{
-				SessionOn:                    false,
-				SessionProvider:              "memory",
-				SessionName:                  "beegosessionID",
-				SessionGCMaxLifetime:         3600,
-				SessionProviderConfig:        "",
-				SessionDisableHTTPOnly:       false,
-				SessionCookieLifeTime:        0, // set cookie default is the browser life
-				SessionAutoSetCookie:         true,
-				SessionDomain:                "",
-				SessionEnableSidInHTTPHeader: false, // enable store/get the sessionId into/from http headers
-				SessionNameInHTTPHeader:      "Beegosessionid",
-				SessionEnableSidInURLQuery:   false, // enable get the sessionId from Url Query params
-				SessionCookieSameSite:        http.SameSiteDefaultMode,
-			},
-		},
-		Log: LogConfig{
-			AccessLogs:       false,
-			EnableStaticLogs: false,
-			AccessLogsFormat: "APACHE_FORMAT",
-			FileLineNum:      true,
-			Outputs:          map[string]string{"console": ""},
-		},
+// GlobalBBackGroupConf is the caller's embedded configuration text.
+// It stays unsetConfig until the caller assigns their own embed.
+var GlobalBBackGroupConf = unsetConfig
+
+// GlobalEnvPrefix is the environment variable prefix. The caller sets it.
+var GlobalEnvPrefix = "MEEGO"
+
+//go:embed meego.toml
+var defaultTOML string
+
+// InitializeDefaultConfig loads the background configuration and resolves it
+// into a Config. An unset GlobalBBackGroupConf uses the embedded meego.toml.
+func InitializeDefaultConfig() *Config {
+	conf := kconfig.NewManager("background", "meego")
+	bindMeegoEnv(conf)
+
+	content := GlobalBBackGroupConf
+	if content == unsetConfig {
+		content = defaultTOML
+	}
+	if st := conf.LoadStringBackground(content, identity.TomlType); !st.Ok() {
+		panic(st)
 	}
 
-	res.RecoverFunc = fun
-	return res
+	resolved, st := conf.Background().ResolveAll()
+	if !st.Ok() {
+		panic(st)
+	}
+
+	cfg := &Config{}
+	if err := mapstructure.Decode(resolved, cfg); err != nil {
+		panic(err)
+	}
+	return cfg
+}
+
+func bindMeegoEnv(conf *kconfig.Manager) {
+	if GlobalEnvPrefix != "" {
+		if st := conf.SetEnvPrefix(GlobalEnvPrefix); !st.Ok() {
+			panic(st)
+		}
+	}
+	if st := conf.SetEnvKeyReplacer(strings.NewReplacer(".", "_")); !st.Ok() {
+		panic(st)
+	}
+	if st := conf.AutomaticEnv(); !st.Ok() {
+		panic(st)
+	}
 }
