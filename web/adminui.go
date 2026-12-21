@@ -16,7 +16,7 @@ package web
 
 var indexTpl = `
 {{define "content"}}
-<h1>Beego Admin Dashboard</h1>
+<h1>Meego Admin Dashboard</h1>
 <p>
 For detail usage please check our document:
 </p>
@@ -249,7 +249,7 @@ var dashboardTpl = `
 
 <title>
 
-Welcome to Beego Admin Dashboard
+Welcome to Meego Admin Dashboard
 
 </title>
 

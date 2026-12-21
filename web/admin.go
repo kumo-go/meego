@@ -82,7 +82,7 @@ type adminApp struct {
 	*HttpServer
 }
 
-// Run start Beego admin
+// Run start Meego admin
 func (admin *adminApp) Run() {
 	logs.Debug("now we don't start tasks here, if you use task module," +
 		" please invoke task.StartTask, or task will not be executed")
