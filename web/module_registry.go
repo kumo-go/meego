@@ -17,21 +17,33 @@ package web
 
 import (
 	"fmt"
+	"reflect"
 	"sync"
 )
 
-// Registry holds registered modules and resolves their initialization order.
+type registryPhase int
+
+const (
+	registryOpen registryPhase = iota
+	registryStarting
+	registryCompleted
+	registryFailed
+)
+
+// registry holds registered modules and resolves their initialization order.
 // Modules are stored by name; duplicate names are rejected.
-type Registry struct {
-	mu      sync.RWMutex
-	modules map[string]Module
-	order   []string // cached topological order, invalidated on Add
-	dirty   bool
+type registry struct {
+	mu         sync.RWMutex
+	modules    map[string]Module
+	order      []string // cached topological order, invalidated on Add
+	dirty      bool
+	phase      registryPhase
+	startupErr error
 }
 
-// NewRegistry creates an empty module registry.
-func NewRegistry() *Registry {
-	return &Registry{
+// newRegistry creates an empty module registry.
+func newRegistry() *registry {
+	return &registry{
 		modules: make(map[string]Module),
 		dirty:   true,
 	}
@@ -47,43 +59,53 @@ func NewRegistry() *Registry {
 // the modules it depends on. Dependency validation and topological ordering
 // are deferred to SortedModules, which is called once from main after all
 // modules have been registered.
-func (r *Registry) Add(m Module) error {
-	if m == nil {
+func (r *registry) Add(m Module) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.phase != registryOpen {
+		return fmt.Errorf("module registration is closed")
+	}
+	return r.addLocked(m)
+}
+
+func (r *registry) addLocked(m Module) error {
+	if moduleIsNil(m) {
 		return fmt.Errorf("cannot register nil module")
 	}
 	name := m.Name()
 	if name == "" {
 		return fmt.Errorf("module name must not be empty")
 	}
-
-	r.mu.Lock()
-	defer r.mu.Unlock()
-
 	if _, exists := r.modules[name]; exists {
 		return fmt.Errorf("module %q already registered", name)
 	}
-
 	r.modules[name] = m
 	r.dirty = true
 	return nil
 }
 
-// MustAdd is Add with panic on error, for use in init paths.
-func (r *Registry) MustAdd(m Module) {
-	if err := r.Add(m); err != nil {
-		panic(fmt.Sprintf("register module %v: %v", m, err))
+func moduleIsNil(m Module) bool {
+	if m == nil {
+		return true
+	}
+	v := reflect.ValueOf(m)
+	switch v.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Interface, reflect.Map, reflect.Pointer, reflect.Slice:
+		return v.IsNil()
+	default:
+		return false
 	}
 }
 
 // Get returns the module registered under name, or nil if absent.
-func (r *Registry) Get(name string) Module {
+func (r *registry) Get(name string) Module {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return r.modules[name]
 }
 
 // Has reports whether a module with the given name is registered.
-func (r *Registry) Has(name string) bool {
+func (r *registry) Has(name string) bool {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	_, ok := r.modules[name]
@@ -91,7 +113,7 @@ func (r *Registry) Has(name string) bool {
 }
 
 // Len returns the number of registered modules.
-func (r *Registry) Len() int {
+func (r *registry) Len() int {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 	return len(r.modules)
@@ -99,7 +121,7 @@ func (r *Registry) Len() int {
 
 // Modules returns all registered modules in unspecified order. Use
 // SortedModules when dependency order matters.
-func (r *Registry) Modules() []Module {
+func (r *registry) Modules() []Module {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -121,7 +143,7 @@ func (r *Registry) Modules() []Module {
 // Call it once from main after all modules have been added; it is the point
 // where the dependency graph is checked and ordered. The result is cached
 // until the next Add.
-func (r *Registry) SortedModules() ([]Module, error) {
+func (r *registry) SortedModules() ([]Module, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -140,7 +162,7 @@ func (r *Registry) SortedModules() ([]Module, error) {
 
 // Names returns module names in dependency order. It is equivalent to
 // SortedModules followed by extracting Name() from each module.
-func (r *Registry) Names() ([]string, error) {
+func (r *registry) Names() ([]string, error) {
 	mods, err := r.SortedModules()
 	if err != nil {
 		return nil, err
@@ -154,7 +176,7 @@ func (r *Registry) Names() ([]string, error) {
 
 // snapshotLocked converts the cached name order into a Module slice.
 // Caller must hold r.mu.
-func (r *Registry) snapshotLocked() []Module {
+func (r *registry) snapshotLocked() []Module {
 	mods := make([]Module, 0, len(r.order))
 	for _, name := range r.order {
 		mods = append(mods, r.modules[name])
@@ -169,7 +191,7 @@ func (r *Registry) snapshotLocked() []Module {
 // This is where dependency validation happens. Add no longer checks
 // dependencies, so a missing dependency is reported here.
 // Caller must hold r.mu.
-func (r *Registry) topologicalOrderLocked() ([]string, error) {
+func (r *registry) topologicalOrderLocked() ([]string, error) {
 	// inDegree[name] = number of unresolved dependencies of name.
 	inDegree := make(map[string]int, len(r.modules))
 	// dependents[dep] = modules that depend on dep.
@@ -236,49 +258,40 @@ func (r *Registry) topologicalOrderLocked() ([]string, error) {
 	return order, nil
 }
 
-// DefaultRegistry is the process-wide registry. Applications may also create
-// isolated Registry instances for testing.
-var DefaultRegistry = NewRegistry()
+// defaultRegistry is the process-wide registry.
+var defaultRegistry = newRegistry()
 
 // initializeModules registers modules on r. It does not sort or call Init.
-func initializeModules(r *Registry, modules ...Module) error {
+// A failed batch leaves r unchanged for the modules in that call.
+func initializeModules(r *registry, modules ...Module) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.phase != registryOpen {
+		return fmt.Errorf("module registration is closed")
+	}
+	added := make([]string, 0, len(modules))
 	for _, m := range modules {
-		if err := r.Add(m); err != nil {
+		if err := r.addLocked(m); err != nil {
+			for _, name := range added {
+				delete(r.modules, name)
+			}
+			r.dirty = true
 			return err
 		}
+		added = append(added, m.Name())
 	}
 	return nil
 }
 
-// InitializeModules registers modules on DefaultRegistry.
-// Call it before the first Run. It does not sort or call Init.
+// InitializeModules registers modules on the process registry.
+// It does not initialize them. Call it from init or main, before StartupModules.
 func InitializeModules(modules ...Module) error {
-	return initializeModules(DefaultRegistry, modules...)
+	return initializeModules(defaultRegistry, modules...)
 }
 
-// Register adds a module to DefaultRegistry without sorting or dependency
-// validation. Call SortedRegisteredModules once from main after all modules
-// have been registered.
-func Register(m Module) error {
-	return DefaultRegistry.Add(m)
-}
-
-// MustRegister adds a module to DefaultRegistry and panics on error.
-func MustRegister(m Module) {
-	DefaultRegistry.MustAdd(m)
-}
-
-// SortedRegisteredModules returns all modules in DefaultRegistry in
-// dependency order. It is the main-function entry point: call it after all
-// init-time registration is done to validate dependencies and obtain the
-// ordered module list.
-func SortedRegisteredModules() ([]Module, error) {
-	return DefaultRegistry.SortedModules()
-}
-
-// RegisteredModules is kept for compatibility with earlier call sites.
-// It delegates to SortedRegisteredModules, so the returned list is in
-// dependency order.
-func RegisteredModules() ([]Module, error) {
-	return DefaultRegistry.SortedModules()
+func (r *registry) failStartup(err error) {
+	r.mu.Lock()
+	r.phase = registryFailed
+	r.startupErr = err
+	r.mu.Unlock()
 }

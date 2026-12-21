@@ -75,21 +75,49 @@ func initBeforeHTTPRun() {
 				panic(err)
 			}
 		}
-
-		bootModules(DefaultRegistry, BeeApp)
 	})
 }
 
-// bootModules initializes modules in dependency order, then mounts their routes.
+// StartupModules initializes registered modules and mounts their routes.
+// Configuration must already be loaded. Run does not call this.
+func StartupModules() {
+	if !configLoaded {
+		panic("configuration has not been loaded")
+	}
+	startModules(defaultRegistry, BeeApp)
+}
+
+// startModules initializes modules in dependency order, then mounts their routes.
 // A missing dependency, a cycle, or an Init error panics before later modules run.
-func bootModules(r *Registry, app *HttpServer) {
+// A repeated call does not initialize modules or register routes again.
+func startModules(r *registry, app *HttpServer) {
+	r.mu.Lock()
+	switch r.phase {
+	case registryCompleted:
+		r.mu.Unlock()
+		return
+	case registryStarting:
+		r.mu.Unlock()
+		panic("module startup already in progress")
+	case registryFailed:
+		err := r.startupErr
+		r.mu.Unlock()
+		panic(err)
+	default:
+		r.phase = registryStarting
+		r.mu.Unlock()
+	}
+
 	mods, err := r.SortedModules()
 	if err != nil {
+		r.failStartup(err)
 		panic(err)
 	}
 	for _, m := range mods {
 		if err := m.Init(); err != nil {
-			panic(fmt.Errorf("init module %q: %v", m.Name(), err))
+			err = fmt.Errorf("init module %q: %v", m.Name(), err)
+			r.failStartup(err)
+			panic(err)
 		}
 		for _, c := range m.Controllers() {
 			for _, route := range c.Routes() {
@@ -101,6 +129,10 @@ func bootModules(r *Registry, app *HttpServer) {
 			}
 		}
 	}
+
+	r.mu.Lock()
+	r.phase = registryCompleted
+	r.mu.Unlock()
 }
 
 // TestMeegoInit is for test package init

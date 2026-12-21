@@ -45,7 +45,7 @@ func newBootServer() *HttpServer {
 
 func TestBootModulesDependencyOrder(t *testing.T) {
 	var order []string
-	reg := NewRegistry()
+	reg := newRegistry()
 	if err := initializeModules(reg,
 		&bootModule{name: "order", deps: []string{"user"}, init: func() error {
 			order = append(order, "order")
@@ -59,7 +59,7 @@ func TestBootModulesDependencyOrder(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	bootModules(reg, newBootServer())
+	startModules(reg, newBootServer())
 
 	if strings.Join(order, ",") != "user,order" {
 		t.Fatalf("init order = %v", order)
@@ -67,7 +67,7 @@ func TestBootModulesDependencyOrder(t *testing.T) {
 }
 
 func TestBootModulesRegistersIDRoute(t *testing.T) {
-	reg := NewRegistry()
+	reg := newRegistry()
 	if err := initializeModules(reg, &bootModule{
 		name:  "main",
 		ctrls: []Controllers{&idController{}},
@@ -76,7 +76,7 @@ func TestBootModulesRegistersIDRoute(t *testing.T) {
 	}
 
 	app := newBootServer()
-	bootModules(reg, app)
+	startModules(reg, app)
 
 	ctx := context.NewContext()
 	ctx.Reset(httptest.NewRecorder(), httptest.NewRequest("GET", "/123", nil))
@@ -86,7 +86,7 @@ func TestBootModulesRegistersIDRoute(t *testing.T) {
 }
 
 func TestInitializeModulesRejectsDuplicateName(t *testing.T) {
-	reg := NewRegistry()
+	reg := newRegistry()
 	err := initializeModules(reg, &bootModule{name: "main"}, &bootModule{name: "main"})
 	if err == nil || err.Error() != `module "main" already registered` {
 		t.Fatalf("error = %v", err)
@@ -95,7 +95,7 @@ func TestInitializeModulesRejectsDuplicateName(t *testing.T) {
 
 func TestBootModulesStopsAfterInitError(t *testing.T) {
 	second := false
-	reg := NewRegistry()
+	reg := newRegistry()
 	if err := initializeModules(reg,
 		&bootModule{name: "first", init: func() error { return errors.New("boom") }},
 		&bootModule{name: "second", deps: []string{"first"}, init: func() error {
@@ -116,5 +116,5 @@ func TestBootModulesStopsAfterInitError(t *testing.T) {
 		}
 	}()
 
-	bootModules(reg, newBootServer())
+	startModules(reg, newBootServer())
 }

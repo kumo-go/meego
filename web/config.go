@@ -43,6 +43,8 @@ var (
 	appConfigPath string
 	// appConfigProvider is the provider for the config, default is ini
 	appConfigProvider = "ini"
+	// configLoaded is true only after parseConfig succeeds.
+	configLoaded bool
 	// WorkPath is the absolute path to project root directory
 	WorkPath string
 )
@@ -116,13 +118,17 @@ func newBConfig() *conf.Config {
 func parseConfig(appConfigPath string) error {
 	if utils.FileExists(appConfigPath) {
 		if st := ApplicationConfig.LoadLocalFile(appConfigPath); !st.Ok() {
+			configLoaded = false
 			return st
 		}
+		configLoaded = true
 		return nil
 	}
 	if st := ApplicationConfig.LoadString(conf.OnlineDefaultText(), identity.TomlType); !st.Ok() {
+		configLoaded = false
 		return st
 	}
+	configLoaded = true
 	return nil
 }
 
