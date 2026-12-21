@@ -289,7 +289,7 @@ func ExampleInsertFilter() {
 }
 
 func doBizWithFilter(addFilter func(app *HttpServer)) {
-	app := NewHttpServerWithCfg(newBConfig())
+	app := NewHttpServerWithCfg(testConfig())
 	app.Cfg.CopyRequestBody = true
 	path := "/api/hello"
 	app.Get(path, func(ctx *context.Context) {

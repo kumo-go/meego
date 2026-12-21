@@ -17,8 +17,36 @@ package web
 
 import (
 	"github.com/kumo-go/kconfig"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
+
+// moduleOK is copied by value from BaseModule config callbacks.
+// It is allocated once so a successful callback does not allocate.
+var moduleOK = *status.New(codes.OK, "")
+
+// BaseModule supplies no-op Module methods. A concrete module must override Name.
+type BaseModule struct{}
+
+func (BaseModule) Name() string { return "" }
+
+func (BaseModule) Init() error { return nil }
+
+func (BaseModule) ConfigPrefix() string { return "" }
+
+func (BaseModule) OnConfigLoaded(kconfig.ConfigView, kconfig.ConfigView, kconfig.ConfigWriter) status.Status {
+	return moduleOK
+}
+
+func (BaseModule) OnConfigChanged(kconfig.ConfigView, kconfig.ConfigView, kconfig.ConfigWriter) status.Status {
+	return moduleOK
+}
+
+func (BaseModule) IsPublic() bool { return false }
+
+func (BaseModule) Controllers() []Controllers { return nil }
+
+func (BaseModule) Dependencies() []string { return nil }
 
 type Route struct {
 	Path    string

@@ -240,6 +240,22 @@ func (r *Registry) topologicalOrderLocked() ([]string, error) {
 // isolated Registry instances for testing.
 var DefaultRegistry = NewRegistry()
 
+// initializeModules registers modules on r. It does not sort or call Init.
+func initializeModules(r *Registry, modules ...Module) error {
+	for _, m := range modules {
+		if err := r.Add(m); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// InitializeModules registers modules on DefaultRegistry.
+// Call it before the first Run. It does not sort or call Init.
+func InitializeModules(modules ...Module) error {
+	return initializeModules(DefaultRegistry, modules...)
+}
+
 // Register adds a module to DefaultRegistry without sorting or dependency
 // validation. Call SortedRegisteredModules once from main after all modules
 // have been registered.

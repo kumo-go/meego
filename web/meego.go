@@ -15,6 +15,7 @@
 package web
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
@@ -74,7 +75,32 @@ func initBeforeHTTPRun() {
 				panic(err)
 			}
 		}
+
+		bootModules(DefaultRegistry, BeeApp)
 	})
+}
+
+// bootModules initializes modules in dependency order, then mounts their routes.
+// A missing dependency, a cycle, or an Init error panics before later modules run.
+func bootModules(r *Registry, app *HttpServer) {
+	mods, err := r.SortedModules()
+	if err != nil {
+		panic(err)
+	}
+	for _, m := range mods {
+		if err := m.Init(); err != nil {
+			panic(fmt.Errorf("init module %q: %v", m.Name(), err))
+		}
+		for _, c := range m.Controllers() {
+			for _, route := range c.Routes() {
+				if route.Mapping == "" {
+					app.Router(route.Path, c)
+				} else {
+					app.Router(route.Path, c, route.Mapping)
+				}
+			}
+		}
+	}
 }
 
 // TestBeegoInit is for test package init

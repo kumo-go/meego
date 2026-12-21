@@ -21,6 +21,8 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"github.com/kumo-go/kconfig"
+	conf "github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/web/context"
 	"github.com/kumo-go/meego/web/session"
 	"github.com/stretchr/testify/assert"
@@ -39,6 +41,14 @@ const (
 	accept      = "Accept"
 )
 
+// testConfig resolves the embedded defaults on a private manager.
+// It does not touch ApplicationConfig or BConfig.
+func testConfig() *conf.Config {
+	cfg := conf.InitializeDefaultConfig(kconfig.NewManager("test-bg", "test-online"))
+	cfg.RecoverFunc = defaultRecoverPanic
+	return cfg
+}
+
 // userRequest is a struct that represents the request parameters.
 type userRequest struct {
 	Name string `json:"name" form:"name"`
@@ -55,7 +65,7 @@ func addUser(_ *context.Context, params userRequest) (any, error) {
 
 // ExampleWrapperFromJson is an example of using WrapperFromJson to handle JSON requests.
 func ExampleWrapperFromJson() {
-	app := NewHttpServerWithCfg(newBConfig())
+	app := NewHttpServerWithCfg(testConfig())
 	app.Cfg.CopyRequestBody = true
 	path := sendUrl
 	// 使用 wrapper
@@ -80,7 +90,7 @@ func ExampleWrapperFromJson() {
 
 // ExampleWrapperFromForm demonstrates the usage of WrapperFromForm to handle form data.
 func ExampleWrapperFromForm() {
-	app := NewHttpServerWithCfg(newBConfig())
+	app := NewHttpServerWithCfg(testConfig())
 	//app.Cfg.CopyRequestBody = true
 	path := sendUrl
 	// Use wrapper
@@ -106,7 +116,7 @@ func ExampleWrapperFromForm() {
 
 // ExampleWrapper demonstrates the usage of Wrapper to handle requests.
 func ExampleWrapper() {
-	app := NewHttpServerWithCfg(newBConfig())
+	app := NewHttpServerWithCfg(testConfig())
 	app.Cfg.CopyRequestBody = true
 	path := sendUrl
 	// 使用 wrapper
@@ -239,8 +249,8 @@ func TestAllWrapperTestCase(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 
-			// 1. init web server
-			app := NewHttpServerWithCfg(newBConfig())
+			// 1. init web server from a private manager.
+			app := NewHttpServerWithCfg(testConfig())
 			// 2. set copy request body
 			app.Cfg.CopyRequestBody = true
 			// need to config session before register route

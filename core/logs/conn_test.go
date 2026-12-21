@@ -15,12 +15,15 @@
 package logs
 
 import (
+	"fmt"
 	"net"
 	"os"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/assert"
+
+	"github.com/kumo-go/meego/test/testutil"
 )
 
 // ConnTCPListener takes a TCP listener and accepts n TCP connections
@@ -42,41 +45,35 @@ func connTCPListener(t *testing.T, n int, ln net.Listener, connChan chan<- net.C
 }
 
 func TestConn(t *testing.T) {
+	testutil.RequireIntegration(t)
 	log := NewLogger(1000)
 	log.SetLogger("conn", `{"net":"tcp","addr":":7020"}`)
 	log.Informational("informational")
 }
 
-// need to rewrite this test, it's not stable
 func TestReconnect(t *testing.T) {
-	// Setup connection listener
 	newConns := make(chan net.Conn)
 	connNum := 3
-	ln, err := net.Listen("tcp", ":6002")
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		t.Log("Error listening:", err.Error())
-		os.Exit(1)
+		t.Fatal(err)
 	}
 	go connTCPListener(t, connNum, ln, newConns)
 
-	// Setup logger
 	log := NewLogger(1000)
 	log.SetPrefix("test")
-	log.SetLogger(AdapterConn, `{"net":"tcp","reconnect":true,"level":6,"addr":":6002"}`)
+	log.SetLogger(AdapterConn, fmt.Sprintf(`{"net":"tcp","reconnect":true,"level":6,"addr":"%s"}`, ln.Addr().String()))
 	log.Informational("informational 1")
 
-	// Refuse first connection
 	first := <-newConns
 	first.Close()
 
-	// Send another log after conn closed
 	log.Informational("informational 2")
 
-	// Check if there was a second connection attempt
 	select {
 	case second := <-newConns:
 		second.Close()
-	default:
+	case <-time.After(2 * time.Second):
 		t.Error("Did not reconnect")
 	}
 }

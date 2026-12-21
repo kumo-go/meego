@@ -14,9 +14,11 @@ import (
 
 	"github.com/kumo-go/meego/client/cache"
 	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/meego/test/testutil"
 )
 
 func TestSsdbcacheCache(t *testing.T) {
+	testutil.RequireIntegration(t)
 	ssdbAddr := os.Getenv("SSDB_ADDR")
 	if ssdbAddr == "" {
 		ssdbAddr = "127.0.0.1:8888"
@@ -102,6 +104,7 @@ func TestSsdbcacheCache(t *testing.T) {
 }
 
 func TestReadThroughCache_ssdb_Get(t *testing.T) {
+	testutil.RequireIntegration(t)
 	bm, err := cache.NewCache("ssdb", fmt.Sprintf(`{"conn": "%s"}`, "127.0.0.1:8888"))
 	assert.Nil(t, err)
 

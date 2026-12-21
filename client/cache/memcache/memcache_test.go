@@ -29,9 +29,11 @@ import (
 
 	"github.com/kumo-go/meego/client/cache"
 	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/meego/test/testutil"
 )
 
 func TestMemcacheCache(t *testing.T) {
+	testutil.RequireIntegration(t)
 	addr := os.Getenv("MEMCACHE_ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:11211"
@@ -115,6 +117,7 @@ func TestMemcacheCache(t *testing.T) {
 }
 
 func TestReadThroughCache_Memcache_Get(t *testing.T) {
+	testutil.RequireIntegration(t)
 	bm, err := cache.NewCache("memcache", fmt.Sprintf(`{"conn": "%s"}`, "127.0.0.1:11211"))
 	assert.Nil(t, err)
 
