@@ -19,6 +19,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sync"
 
 	"github.com/kumo-go/kconfig"
 	"github.com/kumo-go/kconfig/identity"
@@ -44,6 +45,7 @@ var (
 	// appConfigProvider is the provider for the config, default is ini
 	appConfigProvider = "ini"
 	// configLoaded is true only after parseConfig succeeds.
+	configMu     sync.Mutex
 	configLoaded bool
 	// WorkPath is the absolute path to project root directory
 	WorkPath string
@@ -118,18 +120,30 @@ func newBConfig() *conf.Config {
 func parseConfig(appConfigPath string) error {
 	if utils.FileExists(appConfigPath) {
 		if st := ApplicationConfig.LoadLocalFile(appConfigPath); !st.Ok() {
-			configLoaded = false
+			setConfigLoaded(false)
 			return st
 		}
-		configLoaded = true
+		setConfigLoaded(true)
 		return nil
 	}
 	if st := ApplicationConfig.LoadString(conf.OnlineDefaultText(), identity.TomlType); !st.Ok() {
-		configLoaded = false
+		setConfigLoaded(false)
 		return st
 	}
-	configLoaded = true
+	setConfigLoaded(true)
 	return nil
+}
+
+func setConfigLoaded(loaded bool) {
+	configMu.Lock()
+	configLoaded = loaded
+	configMu.Unlock()
+}
+
+func configurationLoaded() bool {
+	configMu.Lock()
+	defer configMu.Unlock()
+	return configLoaded
 }
 
 // LoadAppConfig allow developer to apply a config file

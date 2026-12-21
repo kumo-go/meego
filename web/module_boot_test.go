@@ -118,3 +118,86 @@ func TestBootModulesStopsAfterInitError(t *testing.T) {
 
 	startModules(reg, newBootServer())
 }
+
+func TestStartupModulesBeforeConfigLoaded(t *testing.T) {
+	was := configurationLoaded()
+	setConfigLoaded(false)
+	defer setConfigLoaded(was)
+
+	defer func() {
+		rec := recover()
+		if rec == nil {
+			t.Fatal("expected panic")
+		}
+	}()
+	StartupModules()
+}
+
+func TestRepeatedStartupInitializesOnce(t *testing.T) {
+	var n int
+	reg := newRegistry()
+	if err := initializeModules(reg, &bootModule{name: "once", init: func() error {
+		n++
+		return nil
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	app := newBootServer()
+	startModules(reg, app)
+	startModules(reg, app)
+	if n != 1 {
+		t.Fatalf("init calls = %d", n)
+	}
+}
+
+func TestRegisterRejectedAfterStartup(t *testing.T) {
+	reg := newRegistry()
+	if err := initializeModules(reg, &bootModule{name: "ready"}); err != nil {
+		t.Fatal(err)
+	}
+	startModules(reg, newBootServer())
+	err := initializeModules(reg, &bootModule{name: "late"})
+	if err == nil {
+		t.Fatal("expected registration to be rejected")
+	}
+}
+
+func TestStartupPanicMarksRegistryFailed(t *testing.T) {
+	var n int
+	reg := newRegistry()
+	if err := initializeModules(reg, &bootModule{name: "boom", init: func() error {
+		n++
+		panic("explode")
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	app := newBootServer()
+	func() {
+		defer func() { _ = recover() }()
+		startModules(reg, app)
+	}()
+	if reg.phase != registryFailed {
+		t.Fatalf("phase = %v", reg.phase)
+	}
+	func() {
+		defer func() { _ = recover() }()
+		startModules(reg, app)
+	}()
+	if n != 1 {
+		t.Fatalf("init calls = %d", n)
+	}
+}
+
+func TestFailedBatchLeavesRegistryUnchanged(t *testing.T) {
+	reg := newRegistry()
+	if err := initializeModules(reg, &bootModule{name: "kept"}); err != nil {
+		t.Fatal(err)
+	}
+	err := initializeModules(reg, &bootModule{name: "added"}, &bootModule{name: "kept"})
+	if err == nil {
+		t.Fatal("expected duplicate rejection")
+	}
+	if reg.Len() != 1 || reg.Get("added") != nil || reg.Get("kept") == nil {
+		t.Fatalf("registry changed: len=%d", reg.Len())
+	}
+}

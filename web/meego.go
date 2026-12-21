@@ -81,7 +81,7 @@ func initBeforeHTTPRun() {
 // StartupModules initializes registered modules and mounts their routes.
 // Configuration must already be loaded. Run does not call this.
 func StartupModules() {
-	if !configLoaded {
+	if !configurationLoaded() {
 		panic("configuration has not been loaded")
 	}
 	startModules(defaultRegistry, BeeApp)
@@ -107,17 +107,26 @@ func startModules(r *registry, app *HttpServer) {
 		r.phase = registryStarting
 		r.mu.Unlock()
 	}
+	defer func() {
+		rec := recover()
+		if rec == nil {
+			return
+		}
+		err, ok := rec.(error)
+		if !ok {
+			err = fmt.Errorf("%v", rec)
+		}
+		r.failStartup(err)
+		panic(rec)
+	}()
 
 	mods, err := r.SortedModules()
 	if err != nil {
-		r.failStartup(err)
 		panic(err)
 	}
 	for _, m := range mods {
 		if err := m.Init(); err != nil {
-			err = fmt.Errorf("init module %q: %v", m.Name(), err)
-			r.failStartup(err)
-			panic(err)
+			panic(fmt.Errorf("init module %q: %v", m.Name(), err))
 		}
 		for _, c := range m.Controllers() {
 			for _, route := range c.Routes() {
