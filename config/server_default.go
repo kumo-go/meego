@@ -36,10 +36,18 @@ var GlobalEnvPrefix = "MEEGO"
 //go:embed meego.toml
 var defaultTOML string
 
+// OnlineDefaultText is the text published when no app toml file exists.
+// It follows GlobalBBackGroupConf, then the embedded meego.toml.
+func OnlineDefaultText() string {
+	if GlobalBBackGroupConf == unsetConfig {
+		return defaultTOML
+	}
+	return GlobalBBackGroupConf
+}
+
 // InitializeDefaultConfig loads the background configuration and resolves it
 // into a Config. An unset GlobalBBackGroupConf uses the embedded meego.toml.
-func InitializeDefaultConfig() *Config {
-	conf := kconfig.NewManager("background", "meego")
+func InitializeDefaultConfig(conf *kconfig.Manager) *Config {
 	bindMeegoEnv(conf)
 
 	content := GlobalBBackGroupConf

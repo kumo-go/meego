@@ -153,21 +153,51 @@ func NotNil(a interface{}) (isNil bool) {
 
 // GetConfig get the Appconfig
 func GetConfig(returnType, key string, defaultVal interface{}) (value interface{}, err error) {
-	switch returnType {
-	case "String":
-		value, err = AppConfig.String(key)
-	case "Bool":
-		value, err = AppConfig.Bool(key)
-	case "Int":
-		value, err = AppConfig.Int(key)
-	case "Int64":
-		value, err = AppConfig.Int64(key)
-	case "Float":
-		value, err = AppConfig.Float(key)
-	case "DIY":
-		value, err = AppConfig.DIY(key)
-	default:
-		err = errors.New("config keys must be of type String, Bool, Int, Int64, Float, or DIY")
+	online := ApplicationConfig.Online()
+	if online == nil {
+		err = errors.New("online configuration is not initialized")
+	} else {
+		switch returnType {
+		case "String":
+			s, st := online.GetString(key)
+			value = s
+			if !st.Ok() {
+				err = st
+			}
+		case "Bool":
+			b, st := online.GetBool(key)
+			value = b
+			if !st.Ok() {
+				err = st
+			}
+		case "Int":
+			n, st := online.GetInt(key)
+			value = n
+			if !st.Ok() {
+				err = st
+			}
+		case "Int64":
+			n, st := online.GetInt(key)
+			if !st.Ok() {
+				err = st
+			} else {
+				value = int64(n)
+			}
+		case "Float":
+			f, st := online.GetFloat(key)
+			value = f
+			if !st.Ok() {
+				err = st
+			}
+		case "DIY":
+			raw, st := online.GetRaw(key)
+			value = raw
+			if !st.Ok() {
+				err = st
+			}
+		default:
+			err = errors.New("config keys must be of type String, Bool, Int, Int64, Float, or DIY")
+		}
 	}
 
 	if err != nil {

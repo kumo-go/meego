@@ -48,7 +48,10 @@ func registerDefaultErrorHandler() error {
 func registerSession() error {
 	if BConfig.WebConfig.Session.SessionOn {
 		var err error
-		sessionConfig, err := AppConfig.String("sessionConfig")
+		sessionConfig, st := ApplicationConfig.Online().GetString("sessionConfig")
+		if !st.Ok() {
+			err = st
+		}
 		conf := new(session.ManagerConfig)
 		if sessionConfig == "" || err != nil {
 			conf.CookieName = BConfig.WebConfig.Session.SessionName
@@ -90,10 +93,11 @@ func registerTemplate() error {
 
 func registerGzip() error {
 	if BConfig.EnableGzip {
+		online := ApplicationConfig.Online()
 		context.InitGzip(
-			AppConfig.DefaultInt("gzipMinLength", -1),
-			AppConfig.DefaultInt("gzipCompressLevel", -1),
-			AppConfig.DefaultStrings("includedMethods", []string{"GET"}),
+			online.GetIntOrDefault("gzipMinLength", -1),
+			online.GetIntOrDefault("gzipCompressLevel", -1),
+			online.GetStringSliceOrDefault("includedMethods", []string{"GET"}),
 		)
 	}
 	return nil

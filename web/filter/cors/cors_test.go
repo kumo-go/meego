@@ -21,6 +21,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/web"
 	"github.com/kumo-go/meego/web/context"
 )
@@ -220,7 +221,7 @@ func Test_Preflight(t *testing.T) {
 func Benchmark_WithoutCORS(b *testing.B) {
 	recorder := httptest.NewRecorder()
 	handler := web.NewControllerRegister()
-	web.BConfig.RunMode = web.PROD
+	web.BConfig.RunMode = config.PROD
 	handler.Any("/foo", func(ctx *context.Context) {
 		ctx.Output.SetStatus(500)
 	})
@@ -234,7 +235,7 @@ func Benchmark_WithoutCORS(b *testing.B) {
 func Benchmark_WithCORS(b *testing.B) {
 	recorder := httptest.NewRecorder()
 	handler := web.NewControllerRegister()
-	web.BConfig.RunMode = web.PROD
+	web.BConfig.RunMode = config.PROD
 	handler.InsertFilter("*", web.BeforeRouter, Allow(&Options{
 		AllowAllOrigins:  true,
 		AllowCredentials: true,

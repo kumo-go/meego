@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kumo-go/meego/config"
 	"github.com/kumo-go/meego/web"
 	"github.com/kumo-go/meego/web/context"
 )
@@ -42,7 +43,7 @@ func TestLimiter(t *testing.T) {
 func BenchmarkWithoutLimiter(b *testing.B) {
 	recorder := httptest.NewRecorder()
 	handler := web.NewControllerRegister()
-	web.BConfig.RunMode = web.PROD
+	web.BConfig.RunMode = config.PROD
 	handler.Any("/foo", func(ctx *context.Context) {
 		ctx.Output.SetStatus(500)
 	})
@@ -58,7 +59,7 @@ func BenchmarkWithoutLimiter(b *testing.B) {
 func BenchmarkWithLimiter(b *testing.B) {
 	recorder := httptest.NewRecorder()
 	handler := web.NewControllerRegister()
-	web.BConfig.RunMode = web.PROD
+	web.BConfig.RunMode = config.PROD
 	err := handler.InsertFilter("*", web.BeforeRouter, NewLimiter(WithRate(1*time.Millisecond), WithCapacity(100)))
 	if err != nil {
 		b.Error(err)
