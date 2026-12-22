@@ -36,6 +36,6 @@ func TestMail(t *testing.T) {
 	mail.Subject = "hi, just from beego!"
 	mail.Text = "Text Body is, of course, supported!"
 	mail.HTML = "<h1>Fancy Html is supported, too!</h1>"
-	mail.AttachFile("/Users/astaxie/github/beego/beego.go")
+	mail.AttachFile("/Users/astaxie/github/beego/melon.go")
 	mail.Send()
 }

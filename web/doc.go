@@ -9,7 +9,7 @@ beego is inspired by Tornado, Sinatra and Flask with the added benefit of some G
 	import "github.com/kumo-go/melon"
 
 	func main() {
-	 beego.Run()
+	 melon.Run()
 	}
 */
 package web

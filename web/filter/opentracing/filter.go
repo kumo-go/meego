@@ -67,7 +67,7 @@ func (builder *FilterChainBuilder) FilterChain(next web.FilterFunc) web.FilterFu
 		span.SetTag("peer.address", ctx.Request.RemoteAddr)
 		span.SetTag("http.proto", ctx.Request.Proto)
 
-		span.SetTag("beego.route", ctx.Input.GetData("RouterPattern"))
+		span.SetTag("melon.route", ctx.Input.GetData("RouterPattern"))
 
 		if builder.CustomSpanFunc != nil {
 			builder.CustomSpanFunc(span, ctx)

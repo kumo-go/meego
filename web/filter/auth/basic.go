@@ -22,8 +22,8 @@
 //
 //	func main(){
 //		// authenticate every request
-//		beego.InsertFilter("*", beego.BeforeRouter,auth.Basic("username","secretpassword"))
-//		beego.Run()
+//		melon.InsertFilter("*", melon.BeforeRouter,auth.Basic("username","secretpassword"))
+//		melon.Run()
 //	}
 //
 // Advanced Usage:
@@ -32,7 +32,7 @@
 //		return username == "astaxie" && password == "helloBeego"
 //	}
 //	authPlugin := auth.NewBasicAuthenticator(SecretAuth, "Authorization Required")
-//	beego.InsertFilter("*", beego.BeforeRouter,authPlugin)
+//	melon.InsertFilter("*", melon.BeforeRouter,authPlugin)
 package auth
 
 import (

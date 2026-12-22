@@ -43,7 +43,7 @@ var melonAdminApp *adminApp
 //	 	}
 //	 	return true
 //	}
-//	beego.FilterMonitorFunc = MyFilterMonitor.
+//	melon.FilterMonitorFunc = MyFilterMonitor.
 var FilterMonitorFunc func(string, string, time.Duration, string, int) bool
 
 func init() {

@@ -30,7 +30,7 @@ import (
 )
 
 func TestNewClient(t *testing.T) {
-	client, err := NewClient("test1", "http://beego.vip", WithEnableCookie(true))
+	client, err := NewClient("test1", "http://vip.kumose.cc", WithEnableCookie(true))
 	assert.NoError(t, err)
 	assert.NotNil(t, client)
 	assert.Equal(t, true, client.Setting.EnableCookie)

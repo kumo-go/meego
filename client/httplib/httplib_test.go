@@ -309,20 +309,20 @@ func (h *HttplibTestSuite) TestHeader() {
 // TestAddFilter make sure that AddFilters only work for the specific request
 func (h *HttplibTestSuite) TestAddFilter() {
 	t := h.T()
-	req := Get("http://beego.vip")
+	req := Get("http://vip.kumose.cc")
 	req.AddFilters(func(next Filter) Filter {
 		return func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
 			return next(ctx, req)
 		}
 	})
 
-	r := Get("http://beego.vip")
+	r := Get("http://vip.kumose.cc")
 	assert.Equal(t, 1, len(req.setting.FilterChains)-len(r.setting.FilterChains))
 }
 
 func (h *HttplibTestSuite) TestFilterChainOrder() {
 	t := h.T()
-	req := Get("http://beego.vip")
+	req := Get("http://vip.kumose.cc")
 	req.AddFilters(func(next Filter) Filter {
 		return func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
 			return NewHttpResponseWithJsonBody("first"), nil
@@ -344,28 +344,28 @@ func (h *HttplibTestSuite) TestFilterChainOrder() {
 
 func (h *HttplibTestSuite) TestHead() {
 	t := h.T()
-	req := Head("http://beego.vip")
+	req := Head("http://vip.kumose.cc")
 	assert.NotNil(t, req)
 	assert.Equal(t, "HEAD", req.req.Method)
 }
 
 func (h *HttplibTestSuite) TestDelete() {
 	t := h.T()
-	req := Delete("http://beego.vip")
+	req := Delete("http://vip.kumose.cc")
 	assert.NotNil(t, req)
 	assert.Equal(t, "DELETE", req.req.Method)
 }
 
 func (h *HttplibTestSuite) TestPost() {
 	t := h.T()
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	assert.NotNil(t, req)
 	assert.Equal(t, "POST", req.req.Method)
 }
 
 func (h *HttplibTestSuite) TestPut() {
 	t := h.T()
-	req := Put("http://beego.vip")
+	req := Put("http://vip.kumose.cc")
 	assert.NotNil(t, req)
 	assert.Equal(t, "PUT", req.req.Method)
 }
@@ -399,32 +399,32 @@ func (h *HttplibTestSuite) TestRetry() {
 }
 
 func TestNewBeegoRequest(t *testing.T) {
-	req := NewBeegoRequest("http://beego.vip", "GET")
+	req := NewBeegoRequest("http://vip.kumose.cc", "GET")
 	assert.NotNil(t, req)
 	assert.Equal(t, "GET", req.req.Method)
 
 	// invalid case but still go request
-	req = NewBeegoRequest("httpa\ta://beego.vip", "GET")
+	req = NewBeegoRequest("httpa\ta://melon.vip", "GET")
 	assert.NotNil(t, req)
 }
 
 func TestNewBeegoRequestWithCtx(t *testing.T) {
-	req := NewBeegoRequestWithCtx(context.Background(), "http://beego.vip", "GET")
+	req := NewBeegoRequestWithCtx(context.Background(), "http://vip.kumose.cc", "GET")
 	assert.NotNil(t, req)
 	assert.Equal(t, "GET", req.req.Method)
 
 	// bad url but still get request
-	req = NewBeegoRequestWithCtx(context.Background(), "httpa\ta://beego.vip", "GET")
+	req = NewBeegoRequestWithCtx(context.Background(), "httpa\ta://melon.vip", "GET")
 	assert.NotNil(t, req)
 
 	// bad method but still get request
-	req = NewBeegoRequestWithCtx(context.Background(), "http://beego.vip", "G\tET")
+	req = NewBeegoRequestWithCtx(context.Background(), "http://vip.kumose.cc", "G\tET")
 	assert.NotNil(t, req)
 	assert.NotNil(t, req.copyBody)
 }
 
 func TestBeegoHTTPRequestSetProtocolVersion(t *testing.T) {
-	req := NewBeegoRequest("http://beego.vip", "GET")
+	req := NewBeegoRequest("http://vip.kumose.cc", "GET")
 	assert.Equal(t, 1, req.req.ProtoMajor)
 	assert.Equal(t, 1, req.req.ProtoMinor)
 
@@ -441,21 +441,21 @@ func TestBeegoHTTPRequestSetProtocolVersion(t *testing.T) {
 }
 
 func TestBeegoHTTPRequestHeader(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	key, value := "test-header", "test-header-value"
 	req.Header(key, value)
 	assert.Equal(t, value, req.req.Header.Get(key))
 }
 
 func TestBeegoHTTPRequestSetHost(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	host := "test-hose"
 	req.SetHost(host)
 	assert.Equal(t, host, req.req.Host)
 }
 
 func TestBeegoHTTPRequestParam(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	key, value := "test-param", "test-param-value"
 	req.Param(key, value)
 	assert.Equal(t, value, req.params[key][0])
@@ -466,7 +466,7 @@ func TestBeegoHTTPRequestParam(t *testing.T) {
 }
 
 func TestBeegoHTTPRequestBody(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	body := `hello, world`
 	req.Body([]byte(body))
 	assert.Equal(t, int64(len(body)), req.req.ContentLength)
@@ -488,7 +488,7 @@ type user struct {
 }
 
 func TestBeegoHTTPRequestXMLBody(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	body := &user{
 		Name: "Tom",
 	}
@@ -499,7 +499,7 @@ func TestBeegoHTTPRequestXMLBody(t *testing.T) {
 }
 
 func TestBeegoHTTPRequestJSONMarshal(t *testing.T) {
-	req := Post("http://beego.vip")
+	req := Post("http://vip.kumose.cc")
 	req.SetEscapeHTML(false)
 	body := map[string]interface{}{
 		"escape": "left&right",

@@ -197,7 +197,7 @@ func (ctx *Context) Redirect(status int, localurl string) {
 }
 
 // Abort stops the request.
-// If beego.ErrorMaps exists, panic body.
+// If melon.ErrorMaps exists, panic body.
 func (ctx *Context) Abort(status int, body string) {
 	ctx.Output.SetStatus(status)
 	panic(body)

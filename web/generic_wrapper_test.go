@@ -311,7 +311,7 @@ func defaultSessionOption(app *HttpServer) (cancel func()) {
 
 	app.Cfg.WebConfig.Session.SessionOn = true
 	app.Cfg.WebConfig.Session.SessionProvider = "memory"
-	app.Cfg.WebConfig.Session.SessionName = "beegoSessionId"
+	app.Cfg.WebConfig.Session.SessionName = "melonSessionId"
 	app.Cfg.WebConfig.Session.SessionGCMaxLifetime = 3600
 
 	app.InsertFilter("*", BeforeExec, func(ctx *context.Context) {

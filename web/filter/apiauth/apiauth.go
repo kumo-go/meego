@@ -23,8 +23,8 @@
 //
 //	func main(){
 //		// apiauth every request
-//		beego.InsertFilter("*", beego.BeforeRouter,apiauth.APIBasicAuth("appid","appkey"))
-//		beego.Run()
+//		melon.InsertFilter("*", melon.BeforeRouter,apiauth.APIBasicAuth("appid","appkey"))
+//		melon.Run()
 //	}
 //
 // Advanced Usage:
@@ -34,7 +34,7 @@
 //		// maybe store in configure, maybe in database
 //	}
 //
-//	beego.InsertFilter("*", beego.BeforeRouter,apiauth.APISecretAuth(getAppSecret, 360))
+//	melon.InsertFilter("*", melon.BeforeRouter,apiauth.APISecretAuth(getAppSecret, 360))
 //
 // Information:
 //

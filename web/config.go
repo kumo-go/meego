@@ -62,10 +62,10 @@ func init() {
 		panic(err)
 	}
 	filename := "app.toml"
-	if os.Getenv("MEEGO_RUNMODE") != "" {
-		filename = os.Getenv("MEEGO_RUNMODE") + ".app.toml"
+	if os.Getenv("MELON_RUNMODE") != "" {
+		filename = os.Getenv("MELON_RUNMODE") + ".app.toml"
 	}
-	appConfigPath = filepath.Join(WorkPath, "conf", filename)
+	appConfigPath = filepath.Join(WorkPath, "toml", filename)
 	if err = parseConfig(appConfigPath); err != nil {
 		panic(err)
 	}

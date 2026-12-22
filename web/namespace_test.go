@@ -174,7 +174,7 @@ func TestNamespaceCond(t *testing.T) {
 
 	ns := NewNamespace("/v2")
 	ns.Cond(func(ctx *context.Context) bool {
-		return ctx.Input.Domain() == "beego.vip"
+		return ctx.Input.Domain() == "melon.vip"
 	}).
 		AutoRouter(&TestController{})
 	AddNamespace(ns)

@@ -1,68 +1,112 @@
-# Copyright 2020
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-# http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
+# A Self-Documenting Makefile
+# http://marmelab.com/blog/2016/02/29/auto-documented-makefile.html
 
+.DEFAULT_GOAL := help
 
-##@ General
+# Project
+MODULE := github.com/kumo-go/melon
 
-# The help target prints out all targets with their descriptions organized
-# beneath their categories. The categories are represented by '##@' and the
-# target descriptions by '##'. The awk commands is responsible for reading the
-# entire set of makefiles included in this invocation, looking for lines of the
-# file as xyz: ## something, and then pretty-format the target and help. Then,
-# if there's a line with ##@ something, that gets pretty-printed as a category.
-# More info on the usage of ANSI control characters for terminal formatting:
-# https://en.wikipedia.org/wiki/ANSI_escape_code#SGR_parameters
-# More info on the awk command:
-# http://linuxcommand.org/lc3_adv_awk.php
+# Build variables
+BUILD_DIR ?= build
+TEST_PKGS ?= ./...
+GOARGS ?=
+RACE ?= 1
+CGO_ENABLED ?= 1
+TESTENV ?= .testenv
 
-help: ## Display this help.
-	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_0-9-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
+# Source TESTENV so test recipes inherit its KEY=VALUE pairs.
+define load_testenv
+	set -a; \
+	if [ -f "$(TESTENV)" ]; then . "./$(TESTENV)"; fi; \
+	set +a
+endef
 
+# Override variables
+-include override.mk
 
-##@ Test
+# Custom targets
+-include custom.mk
 
-test-orm-mysql5: ## Run ORM unit tests on mysql5.
-	docker-compose -f scripts/orm_docker_compose.yaml up -d
-	export ORM_DRIVER=mysql
-	export ORM_SOURCE="beego:test@tcp(localhost:13306)/orm_test?charset=utf8"
-	go test -v github.com/kumo-go/melon/client/orm
-	docker-compose -f scripts/orm_docker_compose.yaml down
+.PHONY: all
+all: check ## Run all checks
 
-test-orm-mysql8: ## Run ORM unit tests on mysql8.
-	docker-compose -f scripts/orm_docker_compose.yaml up -d
-	export ORM_DRIVER=mysql
-	export ORM_SOURCE="beego:test@tcp(localhost:23306)/orm_test?charset=utf8"
-	go test -v github.com/kumo-go/melon/client/orm
-	docker-compose -f scripts/orm_docker_compose.yaml down
+.PHONY: check
+check: test lint ## Run tests and linters
 
-test-orm-pgsql: ## Run ORM unit tests on postgresql.
-	docker-compose -f scripts/orm_docker_compose.yaml up -d
-	export ORM_DRIVER=postgres
-	export ORM_SOURCE="user=postgres password=postgres dbname=orm_test sslmode=disable"
-	go test -v github.com/kumo-go/melon/client/orm
-	docker-compose -f scripts/orm_docker_compose.yaml down
+.PHONY: build
+build: ## Build all packages
+	go build $(GOARGS) ./...
 
-test-orm-tidb: ## Run ORM unit tests on tidb.
-	docker-compose -f scripts/orm_docker_compose.yaml up -d
-	export ORM_DRIVER=tidb
-	export ORM_SOURCE="memory://test/test"
-	go test -v github.com/kumo-go/melon/client/orm
-	docker-compose -f scripts/orm_docker_compose.yaml down
+.PHONY: test
+test: ## Run tests
+	@mkdir -p $(BUILD_DIR)
+ifeq ($(RACE),1)
+	@$(load_testenv); \
+	CGO_ENABLED=$(CGO_ENABLED) go test -race -coverprofile=$(BUILD_DIR)/coverage.out -covermode=atomic $(GOARGS) $(TEST_PKGS)
+else
+	@$(load_testenv); \
+	CGO_ENABLED=$(CGO_ENABLED) go test -coverprofile=$(BUILD_DIR)/coverage.out -covermode=atomic $(GOARGS) $(TEST_PKGS)
+endif
 
-.PHONY: test-orm-all
-test-orm-all: test-orm-mysql5 test-orm-mysql8 test-orm-pgsql test-orm-tidb
+.PHONY: test-short
+test-short: ## Run tests without race detection and coverage
+	@$(load_testenv); \
+	CGO_ENABLED=$(CGO_ENABLED) go test $(GOARGS) $(TEST_PKGS)
+
+.PHONY: vet
+vet: ## Run go vet
+	go vet ./...
 
 .PHONY: fmt
-fmt:
-	goimports -local "github.com/beego/beego" -w .
+fmt: ## Format Go source files
+	gofmt -w $$(find . -name '*.go' -not -path './vendor/*' -not -path './.git/*')
+
+.PHONY: fmt-check
+fmt-check: ## Check Go formatting
+	@files="$$(gofmt -l $$(find . -name '*.go' -not -path './vendor/*' -not -path './.git/*'))"; \
+	if [ -n "$$files" ]; then \
+		echo "The following files need gofmt:"; \
+		echo "$$files"; \
+		exit 1; \
+	fi
+
+.PHONY: lint
+lint: fmt-check vet ## Run formatting and static checks
+
+.PHONY: deps
+deps: ## Download Go module dependencies
+	go mod download
+
+.PHONY: tidy
+tidy: ## Tidy Go module dependencies
+	go mod tidy
+
+.PHONY: clean
+clean: ## Remove generated build artifacts
+	rm -rf $(BUILD_DIR)
+
+.PHONY: clear
+clear: clean ## Alias for clean
+
+.PHONY: list
+list: ## List all make targets
+	@$(MAKE) -pRrn : -f $(MAKEFILE_LIST) 2>/dev/null | \
+	awk -v RS= -F: '/^# File/,/^# Finished Make data base/ { \
+		if ($$1 !~ "^[#.]") print $$1 \
+	}' | \
+	grep -v -E '^[^[:alnum:]_-]|^$$' | sort -u
+
+.PHONY: help
+help: ## Show available targets
+	@grep -h -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | \
+	awk 'BEGIN {FS = ":.*?## "}; \
+	{printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+
+# Variable outputting/exporting rules
+.PHONY: var
+var-%:
+	@echo $($*)
+
+.PHONY: varexport
+varexport-%:
+	@echo $*=$($*)

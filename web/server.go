@@ -319,18 +319,18 @@ func RouterWithOpts(rootpath string, c ControllerInterface, opts ...ControllerOp
 // usage:
 //
 //	simple router
-//	beego.Router("/admin", &admin.UserController{})
-//	beego.Router("/admin/index", &admin.ArticleController{})
+//	melon.Router("/admin", &admin.UserController{})
+//	melon.Router("/admin/index", &admin.ArticleController{})
 //
 //	regex router
 //
-//	beego.Router("/api/:id([0-9]+)", &controllers.RController{})
+//	melon.Router("/api/:id([0-9]+)", &controllers.RController{})
 //
 //	custom rules
-//	beego.Router("/api/list",&RestController{},"*:ListFood")
-//	beego.Router("/api/create",&RestController{},"post:CreateFood")
-//	beego.Router("/api/update",&RestController{},"put:UpdateFood")
-//	beego.Router("/api/delete",&RestController{},"delete:DeleteFood")
+//	melon.Router("/api/list",&RestController{},"*:ListFood")
+//	melon.Router("/api/create",&RestController{},"post:CreateFood")
+//	melon.Router("/api/update",&RestController{},"put:UpdateFood")
+//	melon.Router("/api/delete",&RestController{},"delete:DeleteFood")
 func (app *HttpServer) Router(rootPath string, c ControllerInterface, mappingMethods ...string) *HttpServer {
 	return app.RouterWithOpts(rootPath, c, WithRouterMethods(c, mappingMethods...))
 }
@@ -353,8 +353,8 @@ func UnregisterFixedRoute(fixedRoute string, method string) *HttpServer {
 //
 // Usage (replace "GET" with "*" for all methods):
 //
-//	beego.UnregisterFixedRoute("/yourpreviouspath", "GET")
-//	beego.Router("/yourpreviouspath", yourControllerAddress, "get:GetNewPage")
+//	melon.UnregisterFixedRoute("/yourpreviouspath", "GET")
+//	melon.Router("/yourpreviouspath", yourControllerAddress, "get:GetNewPage")
 func (app *HttpServer) UnregisterFixedRoute(fixedRoute string, method string) *HttpServer {
 	subPaths := splitPath(fixedRoute)
 	if method == "" || method == "*" {
@@ -431,10 +431,10 @@ func Include(cList ...ControllerInterface) *HttpServer {
 
 // Include will generate router file in the router/xxx.go from the controller's comments
 // usage:
-// beego.Include(&BankAccount{}, &OrderController{},&RefundController{},&ReceiptController{})
+// melon.Include(&BankAccount{}, &OrderController{},&RefundController{},&ReceiptController{})
 //
 //	type BankAccount struct{
-//	  beego.Controller
+//	  melon.Controller
 //	}
 //
 // register the function
@@ -470,7 +470,7 @@ func RESTRouter(rootpath string, c ControllerInterface) *HttpServer {
 }
 
 // RESTRouter adds a restful controller handler to BeeApp.
-// its' controller implements beego.ControllerInterface and
+// its' controller implements melon.ControllerInterface and
 // defines a param "pattern/:objectId" to visit each resource.
 func (app *HttpServer) RESTRouter(rootpath string, c ControllerInterface) *HttpServer {
 	app.Router(rootpath, c)
@@ -485,7 +485,7 @@ func AutoRouter(c ControllerInterface) *HttpServer {
 
 // AutoRouter adds defined controller handler to BeeApp.
 // it's same to HttpServer.AutoRouter.
-// if beego.AddAuto(&MainController{}) and MainController has methods List and Page,
+// if melon.AddAuto(&MainController{}) and MainController has methods List and Page,
 // visit the url /main/list to exec List function or /main/page to exec Page function.
 func (app *HttpServer) AutoRouter(c ControllerInterface) *HttpServer {
 	app.Handlers.AddAuto(c)
@@ -499,7 +499,7 @@ func AutoPrefix(prefix string, c ControllerInterface) *HttpServer {
 
 // AutoPrefix adds controller handler to BeeApp with prefix.
 // it's same to HttpServer.AutoRouterWithPrefix.
-// if beego.AutoPrefix("/admin",&MainController{}) and MainController has methods List and Page,
+// if melon.AutoPrefix("/admin",&MainController{}) and MainController has methods List and Page,
 // visit the url /admin/main/list to exec List function or /admin/main/page to exec Page function.
 func (app *HttpServer) AutoPrefix(prefix string, c ControllerInterface) *HttpServer {
 	app.Handlers.AddAutoPrefix(prefix, c)
@@ -682,7 +682,7 @@ func Get(rootpath string, f HandleFunc) *HttpServer {
 // Get used to register router for Get method
 // usage:
 //
-//	beego.Get("/", func(ctx *context.Context){
+//	melon.Get("/", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Get(rootpath string, f HandleFunc) *HttpServer {
@@ -698,7 +698,7 @@ func Post(rootpath string, f HandleFunc) *HttpServer {
 // Post used to register router for Post method
 // usage:
 //
-//	beego.Post("/api", func(ctx *context.Context){
+//	melon.Post("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Post(rootpath string, f HandleFunc) *HttpServer {
@@ -714,7 +714,7 @@ func Delete(rootpath string, f HandleFunc) *HttpServer {
 // Delete used to register router for Delete method
 // usage:
 //
-//	beego.Delete("/api", func(ctx *context.Context){
+//	melon.Delete("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Delete(rootpath string, f HandleFunc) *HttpServer {
@@ -730,7 +730,7 @@ func Put(rootpath string, f HandleFunc) *HttpServer {
 // Put used to register router for Put method
 // usage:
 //
-//	beego.Put("/api", func(ctx *context.Context){
+//	melon.Put("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Put(rootpath string, f HandleFunc) *HttpServer {
@@ -746,7 +746,7 @@ func Head(rootpath string, f HandleFunc) *HttpServer {
 // Head used to register router for Head method
 // usage:
 //
-//	beego.Head("/api", func(ctx *context.Context){
+//	melon.Head("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Head(rootpath string, f HandleFunc) *HttpServer {
@@ -763,7 +763,7 @@ func Options(rootpath string, f HandleFunc) *HttpServer {
 // Options used to register router for Options method
 // usage:
 //
-//	beego.Options("/api", func(ctx *context.Context){
+//	melon.Options("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Options(rootpath string, f HandleFunc) *HttpServer {
@@ -779,7 +779,7 @@ func Patch(rootpath string, f HandleFunc) *HttpServer {
 // Patch used to register router for Patch method
 // usage:
 //
-//	beego.Patch("/api", func(ctx *context.Context){
+//	melon.Patch("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Patch(rootpath string, f HandleFunc) *HttpServer {
@@ -795,7 +795,7 @@ func Any(rootpath string, f HandleFunc) *HttpServer {
 // Any used to register router for all methods
 // usage:
 //
-//	beego.Any("/api", func(ctx *context.Context){
+//	melon.Any("/api", func(ctx *context.Context){
 //	      ctx.Output.Body("hello world")
 //	})
 func (app *HttpServer) Any(rootpath string, f HandleFunc) *HttpServer {
@@ -811,7 +811,7 @@ func Handler(rootpath string, h http.Handler, options ...interface{}) *HttpServe
 // Handler used to register a Handler router
 // usage:
 //
-//	beego.Handler("/api", http.HandlerFunc(func (w http.ResponseWriter, r *http.Request) {
+//	melon.Handler("/api", http.HandlerFunc(func (w http.ResponseWriter, r *http.Request) {
 //	      fmt.Fprintf(w, "Hello, %q", html.EscapeString(r.URL.Path))
 //	}))
 func (app *HttpServer) Handler(rootpath string, h http.Handler, options ...interface{}) *HttpServer {
@@ -826,7 +826,7 @@ func InsertFilter(pattern string, pos int, filter FilterFunc, opts ...FilterOpt)
 
 // InsertFilter adds a FilterFunc with pattern condition and action constant.
 // The pos means action constant including
-// beego.BeforeStatic, beego.BeforeRouter, beego.BeforeExec, beego.AfterExec and beego.FinishRouter.
+// melon.BeforeStatic, melon.BeforeRouter, melon.BeforeExec, melon.AfterExec and melon.FinishRouter.
 // The bool params is for setting the returnOnOutput value (false allows multiple filters to execute)
 func (app *HttpServer) InsertFilter(pattern string, pos int, filter FilterFunc, opts ...FilterOpt) *HttpServer {
 	app.Handlers.InsertFilter(pattern, pos, filter, opts...)

@@ -30,17 +30,17 @@ type hookfunc func() error
 var hooks = make([]hookfunc, 0) // hook function slice to store the hookfunc
 
 // AddAPPStartHook is used to register the hookfunc
-// The hookfuncs will run in beego.Run()
+// The hookfuncs will run in melon.Run()
 // such as initiating session , starting middleware , building template, starting admin control and so on.
 func AddAPPStartHook(hf ...hookfunc) {
 	hooks = append(hooks, hf...)
 }
 
 // Run beego application.
-// beego.Run() default run on HttpPort
-// beego.Run("localhost")
-// beego.Run(":8089")
-// beego.Run("127.0.0.1:8089")
+// melon.Run() default run on HttpPort
+// melon.Run("localhost")
+// melon.Run(":8089")
+// melon.Run("127.0.0.1:8089")
 func Run(params ...string) {
 	if len(params) > 0 && params[0] != "" {
 		BeeApp.Run(params[0])

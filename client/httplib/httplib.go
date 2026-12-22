@@ -17,7 +17,7 @@
 //
 // import "github.com/kumo-go/melon/client/httplib"
 //
-//	b := httplib.Post("http://beego.vip/")
+//	b := httplib.Post("http://vip.kumose.cc/")
 //	b.Param("username","astaxie")
 //	b.Param("password","123456")
 //	b.PostFile("uploadfile1", "httplib.pdf")

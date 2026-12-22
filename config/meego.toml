@@ -38,8 +38,8 @@ client_auth = 4
 [web]
 auto_render = true
 enable_docs = false
-flash_name = "MEEGO_FLASH"
-flash_separator = "MEEGOFLASH"
+flash_name = "MELON_FLASH"
+flash_separator = "MELONFLASH"
 directory_index = false
 static_dir = { "/static" = "static" }
 static_extensions_to_gzip = [".css", ".js"]

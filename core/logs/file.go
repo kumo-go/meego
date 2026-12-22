@@ -111,7 +111,7 @@ func (w *fileLogWriter) SetFormatter(f LogFormatter) {
 // jsonConfig like:
 //
 //	{
-//	"filename":"logs/beego.log",
+//	"filename":"logs/melon.log",
 //	"maxLines":10000,
 //	"maxsize":1024,
 //	"daily":true,

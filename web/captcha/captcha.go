@@ -35,7 +35,7 @@
 //	}
 //
 //	type MainController struct {
-//		beego.Controller
+//		melon.Controller
 //	}
 //
 //	func (this *MainController) Get() {

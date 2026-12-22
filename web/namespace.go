@@ -49,7 +49,7 @@ func NewNamespace(prefix string, params ...LinkNamespace) *Namespace {
 // usage:
 //
 //	ns.Cond(func (ctx *context.Context) bool{
-//	      if ctx.Input.Domain() == "api.beego.vip" {
+//	      if ctx.Input.Domain() == "api.melon.vip" {
 //	        return true
 //	      }
 //	      return false
@@ -99,84 +99,84 @@ func (n *Namespace) Filter(action string, filter ...FilterFunc) *Namespace {
 	return n
 }
 
-// Router same as beego.Rourer
+// Router same as melon.Rourer
 // refer: https://godoc.org/github.com/kumo-go/melon#Router
 func (n *Namespace) Router(rootpath string, c ControllerInterface, mappingMethods ...string) *Namespace {
 	n.handlers.Add(rootpath, c, WithRouterMethods(c, mappingMethods...))
 	return n
 }
 
-// AutoRouter same as beego.AutoRouter
+// AutoRouter same as melon.AutoRouter
 // refer: https://godoc.org/github.com/kumo-go/melon#AutoRouter
 func (n *Namespace) AutoRouter(c ControllerInterface) *Namespace {
 	n.handlers.AddAuto(c)
 	return n
 }
 
-// AutoPrefix same as beego.AutoPrefix
+// AutoPrefix same as melon.AutoPrefix
 // refer: https://godoc.org/github.com/kumo-go/melon#AutoPrefix
 func (n *Namespace) AutoPrefix(prefix string, c ControllerInterface) *Namespace {
 	n.handlers.AddAutoPrefix(prefix, c)
 	return n
 }
 
-// Get same as beego.Get
+// Get same as melon.Get
 // refer: https://godoc.org/github.com/kumo-go/melon#Get
 func (n *Namespace) Get(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Get(rootpath, f)
 	return n
 }
 
-// Post same as beego.Post
+// Post same as melon.Post
 // refer: https://godoc.org/github.com/kumo-go/melon#Post
 func (n *Namespace) Post(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Post(rootpath, f)
 	return n
 }
 
-// Delete same as beego.Delete
+// Delete same as melon.Delete
 // refer: https://godoc.org/github.com/kumo-go/melon#Delete
 func (n *Namespace) Delete(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Delete(rootpath, f)
 	return n
 }
 
-// Put same as beego.Put
+// Put same as melon.Put
 // refer: https://godoc.org/github.com/kumo-go/melon#Put
 func (n *Namespace) Put(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Put(rootpath, f)
 	return n
 }
 
-// Head same as beego.Head
+// Head same as melon.Head
 // refer: https://godoc.org/github.com/kumo-go/melon#Head
 func (n *Namespace) Head(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Head(rootpath, f)
 	return n
 }
 
-// Options same as beego.Options
+// Options same as melon.Options
 // refer: https://godoc.org/github.com/kumo-go/melon#Options
 func (n *Namespace) Options(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Options(rootpath, f)
 	return n
 }
 
-// Patch same as beego.Patch
+// Patch same as melon.Patch
 // refer: https://godoc.org/github.com/kumo-go/melon#Patch
 func (n *Namespace) Patch(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Patch(rootpath, f)
 	return n
 }
 
-// Any same as beego.Any
+// Any same as melon.Any
 // refer: https://godoc.org/github.com/kumo-go/melon#Any
 func (n *Namespace) Any(rootpath string, f HandleFunc) *Namespace {
 	n.handlers.Any(rootpath, f)
 	return n
 }
 
-// Handler same as beego.Handler
+// Handler same as melon.Handler
 // refer: https://godoc.org/github.com/kumo-go/melon#Handler
 func (n *Namespace) Handler(rootpath string, h http.Handler) *Namespace {
 	n.handlers.Handler(rootpath, h)
@@ -190,49 +190,49 @@ func (n *Namespace) Include(cList ...ControllerInterface) *Namespace {
 	return n
 }
 
-// CtrlGet same as beego.CtrlGet
+// CtrlGet same as melon.CtrlGet
 func (n *Namespace) CtrlGet(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlGet(rootpath, f)
 	return n
 }
 
-// CtrlPost same as beego.CtrlPost
+// CtrlPost same as melon.CtrlPost
 func (n *Namespace) CtrlPost(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlPost(rootpath, f)
 	return n
 }
 
-// CtrlDelete same as beego.CtrlDelete
+// CtrlDelete same as melon.CtrlDelete
 func (n *Namespace) CtrlDelete(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlDelete(rootpath, f)
 	return n
 }
 
-// CtrlPut same as beego.CtrlPut
+// CtrlPut same as melon.CtrlPut
 func (n *Namespace) CtrlPut(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlPut(rootpath, f)
 	return n
 }
 
-// CtrlHead same as beego.CtrlHead
+// CtrlHead same as melon.CtrlHead
 func (n *Namespace) CtrlHead(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlHead(rootpath, f)
 	return n
 }
 
-// CtrlOptions same as beego.CtrlOptions
+// CtrlOptions same as melon.CtrlOptions
 func (n *Namespace) CtrlOptions(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlOptions(rootpath, f)
 	return n
 }
 
-// CtrlPatch same as beego.CtrlPatch
+// CtrlPatch same as melon.CtrlPatch
 func (n *Namespace) CtrlPatch(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlPatch(rootpath, f)
 	return n
 }
 
-// Any same as beego.CtrlAny
+// Any same as melon.CtrlAny
 func (n *Namespace) CtrlAny(rootpath string, f interface{}) *Namespace {
 	n.handlers.CtrlAny(rootpath, f)
 	return n
@@ -240,18 +240,18 @@ func (n *Namespace) CtrlAny(rootpath string, f interface{}) *Namespace {
 
 // Namespace add nest Namespace
 // usage:
-// ns := beego.NewNamespace(“/v1”).
+// ns := melon.NewNamespace(“/v1”).
 // Namespace(
 //
-//	beego.NewNamespace("/shop").
+//	melon.NewNamespace("/shop").
 //	    Get("/:id", func(ctx *context.Context) {
 //	        ctx.Output.Body([]byte("shopinfo"))
 //	}),
-//	beego.NewNamespace("/order").
+//	melon.NewNamespace("/order").
 //	    Get("/:id", func(ctx *context.Context) {
 //	        ctx.Output.Body([]byte("orderinfo"))
 //	}),
-//	beego.NewNamespace("/crm").
+//	melon.NewNamespace("/crm").
 //	    Get("/:id", func(ctx *context.Context) {
 //	        ctx.Output.Body([]byte("crminfo"))
 //	}),
@@ -284,7 +284,7 @@ func (n *Namespace) Namespace(ns ...*Namespace) *Namespace {
 	return n
 }
 
-// AddNamespace register Namespace into beego.Handler
+// AddNamespace register Namespace into melon.Handler
 // support multi Namespace
 func AddNamespace(nl ...*Namespace) {
 	for _, n := range nl {
