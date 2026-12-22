@@ -10,17 +10,17 @@ All modules must implement the `Module` interface:
 
 ```go
 type Module interface {
-    Name() string
-    Type() Type
-    Phases() []Phase
+Name() string
+Type() Type
+Phases() []Phase
 
-    Initialize() status.Status
-    finalize() status.Status
+Initialize() status.Status
+finalize() status.Status
 
-    Dependencies() []string
-    ActiveMode(PhaseSequence) PhaseActive
+Dependencies() []string
+ActiveMode(PhaseSequence) PhaseActive
 
-    kconfig.ConfigTrigger
+kconfig.ConfigTrigger
 }
 ```
 
@@ -63,9 +63,9 @@ For example:
 
 ```go
 type Variable interface {
-    Module
+Module
 
-    Get(r *http.Request) (string, status.Status)
+Get(r *http.Request) (string, status.Status)
 }
 ```
 
@@ -77,9 +77,9 @@ Filters follow the same interface composition pattern:
 
 ```go
 type Filter interface {
-    Module
+Module
 
-    Filter(r *http.Request) status.Status
+Filter(r *http.Request) status.Status
 }
 ```
 
@@ -95,13 +95,13 @@ A module implements the common Variable interface to provide variable computatio
 
 ```go
 type HeaderVariableModule struct {
-    // Module implementation fields
+// Module implementation fields
 }
 
 func (m *HeaderVariableModule) Get(
-    r *http.Request,
+r *http.Request,
 ) (string, status.Status) {
-    return r.Header.Get("Content-Type"), status.OkStatus()
+return r.Header.Get("Content-Type"), status.OkStatus()
 }
 ```
 
@@ -109,13 +109,13 @@ func (m *HeaderVariableModule) Get(
 
 ```go
 type MimeVariableModule struct {
-    // Module implementation fields
+// Module implementation fields
 }
 
 func (m *MimeVariableModule) Get(
-    r *http.Request,
+r *http.Request,
 ) (string, status.Status) {
-    return r.Header.Get("Content-Type"), status.OkStatus()
+return r.Header.Get("Content-Type"), status.OkStatus()
 }
 ```
 
@@ -135,12 +135,12 @@ A Variable does not join the regular HTTP phase execution chain. Instead, it dec
 
 ```go
 func (m *HeaderVariableModule) Phases() []Phase {
-    return []Phase{
-        {
-            PhaseSeq:  PHASE_PRE_CONTENT,
-            ShouldRun: PHASE_VARIABLE,
-        },
-    }
+return []Phase{
+{
+PhaseSeq:  PHASE_PRE_CONTENT,
+ShouldRun: PHASE_VARIABLE,
+},
+}
 }
 ```
 
@@ -156,17 +156,17 @@ Unlike Variable, which performs on-demand computation, a Filter is invoked by th
 
 ```go
 type HeaderFilterModule struct {
-    // Module implementation fields
+// Module implementation fields
 }
 
 func (m *HeaderFilterModule) Filter(
-    r *http.Request,
+r *http.Request,
 ) status.Status {
-    if r.Header.Get("X-Blocked") != "" {
-        return status.ErrorStatus(/* corresponding error */)
-    }
+if r.Header.Get("X-Blocked") != "" {
+return status.ErrorStatus(/* corresponding error */)
+}
 
-    return status.OkStatus()
+return status.OkStatus()
 }
 ```
 
@@ -176,12 +176,12 @@ This is an interface usage example. The actual Status construction methods depen
 
 ```go
 func (m *HeaderFilterModule) Phases() []Phase {
-    return []Phase{
-        {
-            PhaseSeq:  PHASE_PRE_ACCESS,
-            ShouldRun: PHASE_EXECUTEABLE,
-        },
-    }
+return []Phase{
+{
+PhaseSeq:  PHASE_PRE_ACCESS,
+ShouldRun: PHASE_EXECUTEABLE,
+},
+}
 }
 ```
 
@@ -225,8 +225,8 @@ The execution order is defined by `PhaseSequence`. A module can participate in o
 
 ```go
 type Phase struct {
-    PhaseSeq  PhaseSequence
-    ShouldRun PhaseMode
+PhaseSeq  PhaseSequence
+ShouldRun PhaseMode
 }
 ```
 
@@ -262,13 +262,13 @@ For example:
 
 ```go
 func (m *HeaderFilterModule) ActiveMode(
-    phase PhaseSequence,
+phase PhaseSequence,
 ) PhaseActive {
-    if phase == PHASE_PRE_ACCESS && m.enabled {
-        return PHASE_ACTIVE
-    }
+if phase == PHASE_PRE_ACCESS && m.enabled {
+return PHASE_ACTIVE
+}
 
-    return PHASE_IDLE
+return PHASE_IDLE
 }
 ```
 
@@ -294,7 +294,7 @@ For example:
 
 ```go
 func (m *ModuleB) Dependencies() []string {
-    return []string{"module-a"}
+return []string{"module-a"}
 }
 ```
 
@@ -361,7 +361,7 @@ registry.Add(headerFilter)
 
 ```go
 if st := registry.Build(); st.IsError() {
-    return st
+return st
 }
 ```
 
@@ -387,18 +387,18 @@ Mainline explicitly invokes:
 
 ```go
 if st := registry.Initialize(); st.IsError() {
-    return st
+return st
 }
 ```
 
 Registry's `Initialize()` is responsible for:
 
-1. Checking that Registry has been built.
-2. Iterating through modules in topological dependency order.
-3. Invoking each module's `Initialize()` method.
-4. Initializing the corresponding Phase Slots based on the modules' phase declarations.
-5. Organizing modules into the runtime phase execution structures.
-6. Marking Registry as ready after successful initialization.
+1. Checking that Registry is in the Prepare state.
+2. Building the module management structures and phase execution chains.
+3. Iterating through modules in topological dependency order.
+4. Invoking each module's `Initialize()` method.
+5. Recording each module immediately after its initialization succeeds.
+6. Marking Registry as Initialized after all modules have initialized successfully.
 
 Module initialization must be completed before request processing begins.
 
@@ -407,11 +407,18 @@ Module initialization must be completed before request processing begins.
 If a module fails to initialize:
 
 1. Stop initializing subsequent modules immediately.
-2. Finalize all modules that have already been initialized successfully, in reverse dependency order.
-3. Cleanup failures must not overwrite the original initialization error.
-4. Registry must not enter the Ready state.
+2. Preserve the list of modules that have already initialized successfully.
+3. Record the initialization failure as the Registry startup error.
+4. Mark Registry as Failed.
+5. Return the original initialization error to mainline.
 
-This prevents Registry from retaining partially initialized runtime state.
+Registry does not automatically finalize previously initialized modules when initialization fails.
+
+Mainline is responsible for invoking `Finalize()` to release resources acquired by successfully initialized modules.
+
+This separation keeps lifecycle control explicit and ensures that cleanup is performed through the same Registry finalization entry point regardless of whether initialization completed successfully.
+
+A module whose `Initialize()` method returns an error is not added to the successfully initialized module list and is therefore not finalized by Registry.
 
 ### 8.3 Finalization
 
@@ -425,13 +432,22 @@ if st := registry.Finalize(); st.IsError() {
 
 `Finalize()` is responsible for:
 
-1. Stopping new request processing.
-2. Iterating through modules in reverse initialization order.
-3. Invoking each module's `finalize()` method.
-4. Releasing Phase Slots and runtime resources managed by Registry.
-5. Marking Registry as stopped.
+1. Serializing finalization against initialization and other lifecycle operations.
+2. Moving Registry into the Finalizing state.
+3. Taking the list of successfully initialized modules and clearing the Registry's pending initialized-module list.
+4. Iterating through the captured modules in reverse initialization order.
+5. Invoking each module's `finalize()` method.
+6. Continuing cleanup even if an individual module's finalization fails.
+7. Recording the first cleanup error without skipping subsequent modules.
+8. Marking Registry as Finalized when all cleanup operations succeed, or Failed when any cleanup operation fails.
 
-A dependent module must be finalized before the module it depends on.
+Finalization is independent of the Registry's current lifecycle state. Mainline can invoke `Finalize()` after successful initialization, partial initialization failure, or other lifecycle states.
+
+Only modules whose initialization completed successfully are finalized. A module whose initialization failed is not included.
+
+A dependent module is finalized before the module it depends on because finalization follows reverse initialization order.
+
+The initialized-module list is consumed when finalization begins. Finalization is executed only once; subsequent calls return the cached finalization result rather than invoking module callbacks again.
 
 ### 8.4 Complete Lifecycle
 
@@ -456,25 +472,45 @@ Build
 Initialize
    |
    +-- Initialize modules in dependency order
-   +-- Initialize Phase Slots
-   +-- Build runtime phase execution structures
+   +-- Record each successfully initialized module
    |
-   v
-Registry Ready
+   +-- All modules initialized successfully
+   |      |
+   |      v
+   |   Registry Initialized
    |
-   v
-HTTP Request Processing
+   +-- A module initialization fails
+          |
+          +-- Stop subsequent initialization
+          +-- Preserve successfully initialized modules
+          +-- Record startup error
+          +-- Registry Failed
+          |
+          v
+       Mainline invokes Finalize
    |
    v
 Finalize
    |
-   +-- Stop request processing
-   +-- Finalize modules in reverse dependency order
-   +-- Release Phase Slots
+   +-- Capture successfully initialized modules
+   +-- Clear pending initialized-module list
+   +-- Finalize modules in reverse initialization order
+   +-- Continue cleanup after individual failures
    |
-   v
-Registry Stopped
+   +-- All cleanup succeeds
+   |      |
+   |      v
+   |   Registry Finalized
+   |
+   +-- Any cleanup fails
+          |
+          v
+       Registry Failed
 ```
+
+Mainline is responsible for invoking the lifecycle entry points. It does not initialize or finalize individual modules directly.
+
+The Registry owns the record of successfully initialized modules and uses that record as the authoritative source for finalization.
 
 ### 8.5 Complete mainline Example
 
@@ -497,6 +533,9 @@ if st := registry.Build(); st.IsError() {
 
 // Initialize modules and phase slots.
 if st := registry.Initialize(); st.IsError() {
+    // Release resources acquired by modules initialized successfully.
+    // Preserve the original initialization error.
+    _ = registry.Finalize()
     return st
 }
 
@@ -571,5 +610,12 @@ The Web layer can define concrete modules such as HTTP Header Variables, MIME Va
 - `Build()` does not initialize modules.
 - Module initialization must be explicitly triggered by mainline.
 - Registry centrally manages module initialization, Phase Slots, and finalization.
+- Successfully initialized modules are recorded individually and in initialization order.
+- Initialization failure stops subsequent initialization but does not trigger automatic rollback.
+- Mainline must explicitly invoke `Finalize()` after initialization failure to release successfully initialized modules.
+- Finalization uses the successfully initialized module list and runs in reverse initialization order.
+- Finalization continues after individual module cleanup failures and returns the first cleanup error.
+- Finalization is independent of the Registry's current lifecycle state.
+- Registry lifecycle entry points are executed only once; repeated calls return their cached results.
 - Configuration changes follow a two-stage process: validate all modules first, then apply changes to all modules.
 - Module lifecycle management is independent of request phase execution.

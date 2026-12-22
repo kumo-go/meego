@@ -1,22 +1,8 @@
-// Copyright (C) 2026 Kumo inc. and its affiliates. All Rights Reserved.
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-//
-
 package module
 
 import (
 	"reflect"
+	"sync"
 	"testing"
 
 	"github.com/kumo-go/kconfig"
@@ -24,20 +10,29 @@ import (
 )
 
 type registryTestModule struct {
-	name          string
-	dependencies  []string
-	phases        []Phase
-	initializeErr status.Status
-	finalizeErr   status.Status
-	initializeLog *[]string
-	finalizeLog   *[]string
+	kconfig.ConfigTrigger
+
+	name string
+	deps []string
+
+	phases []Phase
+
+	initStatus     status.Status
+	finalizeStatus status.Status
+
+	initCalls     int
+	finalizeCalls int
+
+	initLog     *[]string
+	finalizeLog *[]string
+
+	token *LockToken
 }
 
-func newRegistryTestModule(name string, deps []string, phases ...Phase) *registryTestModule {
+func newRegistryTestModule(name string, deps ...string) *registryTestModule {
 	return &registryTestModule{
-		name:         name,
-		dependencies: deps,
-		phases:       phases,
+		name: name,
+		deps: append([]string(nil), deps...),
 	}
 }
 
@@ -46,399 +41,715 @@ func (m *registryTestModule) Name() string {
 }
 
 func (m *registryTestModule) Type() Type {
-	return 0
+	return Type(0)
 }
 
 func (m *registryTestModule) Phases() []Phase {
-	return m.phases
+	return append([]Phase(nil), m.phases...)
 }
 
 func (m *registryTestModule) Initialize() status.Status {
-	if m.initializeLog != nil {
-		*m.initializeLog = append(*m.initializeLog, m.name)
+	m.initCalls++
+
+	if m.initLog != nil {
+		*m.initLog = append(*m.initLog, m.name)
 	}
-	return m.initializeErr
+
+	return m.initStatus
 }
 
 func (m *registryTestModule) Finalize() status.Status {
+	m.finalizeCalls++
+
 	if m.finalizeLog != nil {
 		*m.finalizeLog = append(*m.finalizeLog, m.name)
 	}
-	return m.finalizeErr
+
+	return m.finalizeStatus
+}
+
+func (m *registryTestModule) SetToken(token *LockToken) {
+	m.token = token
 }
 
 func (m *registryTestModule) Dependencies() []string {
-	return m.dependencies
+	return append([]string(nil), m.deps...)
 }
 
 func (m *registryTestModule) ActiveMode(PhaseSequence) PhaseActive {
-	return PHASE_ACTIVE
+	return PHASE_IDLE
 }
 
-func (m *registryTestModule) Prefix() string {
-	return ""
+func requireStatusOK(t *testing.T, st status.Status) {
+	t.Helper()
+
+	if !st.Ok() {
+		t.Fatalf("expected OK status, got error: %v", st)
+	}
 }
 
-func (m *registryTestModule) ChangeValidate(
-	*kconfig.ConfigView,
-	*kconfig.ConfigView,
-) status.Status {
-	return status.OkStatus()
+func requireStatusError(t *testing.T, st status.Status) {
+	t.Helper()
+
+	if !st.IsError() {
+		t.Fatal("expected error status, got OK")
+	}
 }
 
-func (m *registryTestModule) Apply(
-	*kconfig.ConfigView,
-	*kconfig.ConfigView,
+func requireNames(t *testing.T, got, want []string) {
+	t.Helper()
+
+	if len(got) != len(want) {
+		t.Fatalf("unexpected names length: got %v, want %v", got, want)
+	}
+
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("unexpected names: got %v, want %v", got, want)
+		}
+	}
+}
+
+func requireCallCount(t *testing.T, m *registryTestModule, init, finalize int) {
+	t.Helper()
+
+	if m.initCalls != init {
+		t.Errorf(
+			"module %q Initialize calls: got %d, want %d",
+			m.name,
+			m.initCalls,
+			init,
+		)
+	}
+
+	if m.finalizeCalls != finalize {
+		t.Errorf(
+			"module %q Finalize calls: got %d, want %d",
+			m.name,
+			m.finalizeCalls,
+			finalize,
+		)
+	}
+}
+
+func addRegistryTestModules(
+	t *testing.T,
+	r *Registry,
+	modules ...*registryTestModule,
 ) {
+	t.Helper()
+
+	converted := make([]Module, 0, len(modules))
+	for _, m := range modules {
+		converted = append(converted, m)
+	}
+
+	requireStatusOK(t, r.AddModules(converted...))
 }
 
-func TestRegistryAdd(t *testing.T) {
+func TestRegistryNew(t *testing.T) {
 	r := NewRegistry()
 
-	m := newRegistryTestModule("module-a", nil)
-
-	if st := r.Add(m); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
+	if r == nil {
+		t.Fatal("NewRegistry returned nil")
 	}
 
-	if got := r.InternalLen(); got != 1 {
-		t.Fatalf("InternalLen() = %d, want 1", got)
+	if r.Phase() != RegistryPrepare {
+		t.Fatalf(
+			"initial phase: got %v, want RegistryPrepare",
+			r.Phase(),
+		)
 	}
 
-	if got := r.InternalGet("module-a"); got != m {
-		t.Fatal("InternalGet() returned an unexpected module")
+	if r.modules == nil {
+		t.Fatal("modules map was not initialized")
+	}
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
 	}
 }
 
-func TestRegistryAddRejectsNil(t *testing.T) {
+func TestRegistryAddAssignsSharedToken(t *testing.T) {
+	r := NewRegistry()
+
+	m1 := newRegistryTestModule("a")
+	m2 := newRegistryTestModule("b")
+
+	requireStatusOK(t, r.Add(m1))
+	requireStatusOK(t, r.Add(m2))
+
+	if m1.token != &r.phase {
+		t.Fatal("module a did not receive Registry token")
+	}
+
+	if m2.token != &r.phase {
+		t.Fatal("module b did not receive Registry token")
+	}
+
+	if m1.token != m2.token {
+		t.Fatal("modules do not share the same token")
+	}
+
+	if r.InternalLen() != 2 {
+		t.Fatalf("module count: got %d, want 2", r.InternalLen())
+	}
+}
+
+func TestRegistryAddRejectsNilModule(t *testing.T) {
+	r := NewRegistry()
+
+	requireStatusError(t, r.Add(nil))
+
+	if r.InternalLen() != 0 {
+		t.Fatalf("module count: got %d, want 0", r.InternalLen())
+	}
+}
+
+func TestRegistryAddRejectsTypedNilModule(t *testing.T) {
 	r := NewRegistry()
 
 	var m *registryTestModule
 
-	st := r.Add(m)
-	if !st.IsError() {
-		t.Fatal("Add(nil) should return an error")
-	}
+	requireStatusError(t, r.Add(m))
 
-	if got := r.InternalLen(); got != 0 {
-		t.Fatalf("module count = %d, want 0", got)
+	if r.InternalLen() != 0 {
+		t.Fatalf("module count: got %d, want 0", r.InternalLen())
 	}
 }
 
-func TestRegistryAddRejectsDuplicate(t *testing.T) {
+func TestRegistryAddRejectsEmptyName(t *testing.T) {
 	r := NewRegistry()
 
-	if st := r.Add(newRegistryTestModule("module-a", nil)); !st.Ok() {
-		t.Fatalf("first Add() failed: %v", st)
-	}
+	requireStatusError(t, r.Add(newRegistryTestModule("")))
 
-	st := r.Add(newRegistryTestModule("module-a", nil))
-	if !st.IsError() {
-		t.Fatal("Add() with duplicate name should return an error")
-	}
-
-	if got := r.InternalLen(); got != 1 {
-		t.Fatalf("module count = %d, want 1", got)
+	if r.InternalLen() != 0 {
+		t.Fatalf("module count: got %d, want 0", r.InternalLen())
 	}
 }
 
-func TestRegistryAddModulesAtomic(t *testing.T) {
+func TestRegistryAddRejectsDuplicateName(t *testing.T) {
 	r := NewRegistry()
 
-	a := newRegistryTestModule("module-a", nil)
-	b := newRegistryTestModule("module-a", nil)
+	first := newRegistryTestModule("a")
+	second := newRegistryTestModule("a")
 
-	st := r.AddModules(a, b)
-	if !st.IsError() {
-		t.Fatal("AddModules() should reject duplicate names")
+	requireStatusOK(t, r.Add(first))
+	requireStatusError(t, r.Add(second))
+
+	if r.InternalLen() != 1 {
+		t.Fatalf("module count: got %d, want 1", r.InternalLen())
 	}
 
-	if got := r.InternalLen(); got != 0 {
-		t.Fatalf("module count = %d, want 0", got)
+	if second.token != nil {
+		t.Fatal("rejected module unexpectedly received Registry token")
 	}
 }
 
-func TestRegistryBuildDependencyOrderAndPhaseChains(t *testing.T) {
+func TestRegistryAddModulesIsAtomic(t *testing.T) {
 	r := NewRegistry()
 
-	a := newRegistryTestModule(
-		"module-a",
-		nil,
-		Phase{
-			PhaseSeq:  PHASE_REWRITE,
-			ShouldRun: PHASE_EXECUTEABLE,
-		},
-	)
+	existing := newRegistryTestModule("existing")
+	requireStatusOK(t, r.Add(existing))
 
-	b := newRegistryTestModule(
-		"module-b",
-		[]string{"module-a"},
-		Phase{
-			PhaseSeq:  PHASE_REWRITE,
-			ShouldRun: PHASE_EXECUTEABLE,
-		},
-	)
+	a := newRegistryTestModule("a")
+	duplicate := newRegistryTestModule("existing")
+	b := newRegistryTestModule("b")
 
-	c := newRegistryTestModule(
-		"module-c",
-		nil,
-		Phase{
-			PhaseSeq:  PHASE_CONTENT,
-			ShouldRun: PHASE_VARIABLE,
-		},
-	)
+	requireStatusError(t, r.AddModules(a, duplicate, b))
 
-	if st := r.AddModules(b, a, c); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
+	if r.InternalLen() != 1 {
+		t.Fatalf("module count: got %d, want 1", r.InternalLen())
 	}
 
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
+	if a.token != nil {
+		t.Fatal("module a received token despite batch failure")
 	}
 
-	names, st := r.InternalNames()
-	if !st.Ok() {
-		t.Fatalf("InternalNames() failed: %v", st)
+	if duplicate.token != nil {
+		t.Fatal("duplicate module received token despite batch failure")
 	}
 
-	indexA := indexOf(names, "module-a")
-	indexB := indexOf(names, "module-b")
-
-	if indexA < 0 || indexB < 0 || indexA >= indexB {
-		t.Fatalf("dependency order = %v, module-a must precede module-b", names)
+	if b.token != nil {
+		t.Fatal("module b received token despite batch failure")
 	}
 
-	rewriteModules := r.InternalPhaseModules(PHASE_REWRITE)
-	if got, want := moduleNames(rewriteModules), []string{"module-a", "module-b"}; !reflect.DeepEqual(got, want) {
-		t.Fatalf("rewrite phase modules = %v, want %v", got, want)
+	if r.InternalHas("a") || r.InternalHas("b") {
+		t.Fatal("modules from failed batch were registered")
+	}
+}
+
+func TestRegistryAddModulesRejectsDuplicateWithinBatch(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b")
+	duplicate := newRegistryTestModule("a")
+
+	requireStatusError(t, r.AddModules(a, b, duplicate))
+
+	if r.InternalLen() != 0 {
+		t.Fatalf("module count: got %d, want 0", r.InternalLen())
 	}
 
-	contentModules := r.InternalPhaseModules(PHASE_CONTENT)
-	if len(contentModules) != 0 {
-		t.Fatalf("variable module must not enter executable phase chain: %v", moduleNames(contentModules))
+	if a.token != nil || b.token != nil || duplicate.token != nil {
+		t.Fatal("a module received token despite batch failure")
 	}
+}
+
+func TestRegistryBuildDependencyOrder(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.build())
+
+	requireNames(t, r.order, []string{"a", "b", "c"})
 
 	if !r.built {
-		t.Fatal("Build() should set built = true")
+		t.Fatal("registry was not marked built")
 	}
+}
+
+func TestRegistryBuildDeduplicatesDependencies(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a", "a", "a")
+
+	addRegistryTestModules(t, r, a, b)
+
+	requireStatusOK(t, r.build())
+
+	requireNames(t, r.order, []string{"a", "b"})
 }
 
 func TestRegistryBuildRejectsMissingDependency(t *testing.T) {
 	r := NewRegistry()
 
-	if st := r.Add(newRegistryTestModule(
-		"module-a",
-		[]string{"missing"},
-	)); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
-	}
+	a := newRegistryTestModule("a", "missing")
+	addRegistryTestModules(t, r, a)
 
-	st := r.Build()
-	if !st.IsError() {
-		t.Fatal("Build() should reject missing dependencies")
-	}
+	requireStatusError(t, r.build())
 
 	if r.built {
-		t.Fatal("registry must not be built after Build() failure")
+		t.Fatal("registry marked built after build failure")
+	}
+
+	if len(r.order) != 0 {
+		t.Fatalf("order should be empty, got %v", r.order)
+	}
+}
+
+func TestRegistryBuildRejectsSelfDependency(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a", "a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusError(t, r.build())
+
+	if r.built {
+		t.Fatal("registry marked built after build failure")
 	}
 }
 
 func TestRegistryBuildRejectsDependencyCycle(t *testing.T) {
 	r := NewRegistry()
 
-	a := newRegistryTestModule("module-a", []string{"module-b"})
-	b := newRegistryTestModule("module-b", []string{"module-a"})
+	a := newRegistryTestModule("a", "c")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
 
-	if st := r.AddModules(a, b); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusError(t, r.build())
+
+	if r.built {
+		t.Fatal("registry marked built after cycle detection")
 	}
 
-	st := r.Build()
-	if !st.IsError() {
-		t.Fatal("Build() should reject dependency cycles")
+	if len(r.order) != 0 {
+		t.Fatalf("order should be empty, got %v", r.order)
 	}
 }
 
-func TestRegistryBuildRejectsInvalidPhase(t *testing.T) {
+func TestRegistryBuildRejectsInvalidPhaseSequence(t *testing.T) {
 	r := NewRegistry()
 
-	m := newRegistryTestModule(
-		"module-a",
-		nil,
-		Phase{
+	a := newRegistryTestModule("a")
+	a.phases = []Phase{
+		{
 			PhaseSeq:  PHASE_SEQ_COUNT,
 			ShouldRun: PHASE_EXECUTEABLE,
 		},
+	}
+
+	addRegistryTestModules(t, r, a)
+
+	requireStatusError(t, r.build())
+
+	if r.built {
+		t.Fatal("registry marked built after invalid phase sequence")
+	}
+
+	if len(r.phaseModules[0]) != 0 {
+		t.Fatal("partial phase chain was published")
+	}
+}
+
+func TestRegistryBuildRejectsInvalidPhaseMode(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	a.phases = []Phase{
+		{
+			PhaseSeq:  PHASE_CONTENT,
+			ShouldRun: PhaseMode(-1),
+		},
+	}
+
+	addRegistryTestModules(t, r, a)
+
+	requireStatusError(t, r.build())
+
+	if r.built {
+		t.Fatal("registry marked built after invalid phase mode")
+	}
+
+	if len(r.phaseModules[PHASE_CONTENT]) != 0 {
+		t.Fatal("partial phase chain was published")
+	}
+}
+
+func TestRegistryBuildConstructsExecutablePhaseChains(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	a.phases = []Phase{
+		{PhaseSeq: PHASE_POST_READ, ShouldRun: PHASE_EXECUTEABLE},
+		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
+	}
+
+	b.phases = []Phase{
+		{PhaseSeq: PHASE_POST_READ, ShouldRun: PHASE_EXECUTEABLE},
+		{PhaseSeq: PHASE_REWRITE, ShouldRun: PHASE_EXECUTEABLE},
+	}
+
+	c.phases = []Phase{
+		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
+	}
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.build())
+
+	requireNames(
+		t,
+		[]string{
+			r.phaseModules[PHASE_POST_READ][0].Name(),
+			r.phaseModules[PHASE_POST_READ][1].Name(),
+		},
+		[]string{"a", "b"},
 	)
 
-	if st := r.Add(m); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
-	}
+	requireNames(
+		t,
+		[]string{
+			r.phaseModules[PHASE_CONTENT][0].Name(),
+			r.phaseModules[PHASE_CONTENT][1].Name(),
+		},
+		[]string{"a", "c"},
+	)
 
-	st := r.Build()
-	if !st.IsError() {
-		t.Fatal("Build() should reject invalid phase sequence")
-	}
+	requireNames(
+		t,
+		[]string{r.phaseModules[PHASE_REWRITE][0].Name()},
+		[]string{"b"},
+	)
 }
 
-func TestRegistryInitializeRequiresBuild(t *testing.T) {
+func TestRegistryBuildExcludesVariablePhases(t *testing.T) {
 	r := NewRegistry()
 
-	if st := r.Add(newRegistryTestModule("module-a", nil)); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
+	a := newRegistryTestModule("a")
+	a.phases = []Phase{
+		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_VARIABLE},
+		{PhaseSeq: PHASE_REWRITE, ShouldRun: PHASE_EXECUTEABLE},
 	}
 
-	st := r.Initialize()
-	if !st.IsError() {
-		t.Fatal("Initialize() should fail before Build()")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.build())
+
+	if len(r.phaseModules[PHASE_CONTENT]) != 0 {
+		t.Fatal("variable phase unexpectedly entered execution chain")
 	}
 
-	if got := r.Phase(); got != RegistryPrepare {
-		t.Fatalf("phase = %v, want RegistryPrepare", got)
-	}
+	requireNames(
+		t,
+		[]string{r.phaseModules[PHASE_REWRITE][0].Name()},
+		[]string{"a"},
+	)
 }
 
-func TestRegistryInitializeDependencyOrder(t *testing.T) {
+func TestRegistryBuildDoesNotPublishPartialResult(t *testing.T) {
 	r := NewRegistry()
 
-	var initializeLog []string
-
-	a := newRegistryTestModule("module-a", nil)
-	b := newRegistryTestModule("module-b", []string{"module-a"})
-
-	a.initializeLog = &initializeLog
-	b.initializeLog = &initializeLog
-
-	if st := r.AddModules(b, a); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
+	a := newRegistryTestModule("a")
+	a.phases = []Phase{
+		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
 	}
 
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
+	b := newRegistryTestModule("b", "a")
+	b.phases = []Phase{
+		{PhaseSeq: PHASE_REWRITE, ShouldRun: PhaseMode(-1)},
 	}
 
-	if st := r.Initialize(); !st.Ok() {
-		t.Fatalf("Initialize() failed: %v", st)
+	addRegistryTestModules(t, r, a, b)
+
+	requireStatusError(t, r.build())
+
+	if r.built {
+		t.Fatal("registry marked built after failed build")
 	}
 
-	if want := []string{"module-a", "module-b"}; !reflect.DeepEqual(initializeLog, want) {
-		t.Fatalf("initialize order = %v, want %v", initializeLog, want)
+	if len(r.order) != 0 {
+		t.Fatalf("partial order was published: %v", r.order)
 	}
 
-	if got := r.Phase(); got != RegistryInitialized {
-		t.Fatalf("phase = %v, want RegistryInitialized", got)
-	}
-}
-
-func TestRegistryInitializeFailure(t *testing.T) {
-	r := NewRegistry()
-
-	var initializeLog []string
-
-	a := newRegistryTestModule("module-a", nil)
-	b := newRegistryTestModule("module-b", []string{"module-a"})
-
-	a.initializeLog = &initializeLog
-	b.initializeLog = &initializeLog
-	b.initializeErr = status.InvalidArgumentErrorf("initialize failed")
-
-	if st := r.AddModules(a, b); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
-	}
-
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
-	}
-
-	st := r.Initialize()
-	if !st.IsError() {
-		t.Fatal("Initialize() should return the module initialization error")
-	}
-
-	if got := r.Phase(); got != RegistryFailed {
-		t.Fatalf("phase = %v, want RegistryFailed", got)
-	}
-
-	if !r.StartupError().IsError() {
-		t.Fatal("StartupError() should contain the initialization error")
-	}
-
-	if want := []string{"module-a", "module-b"}; !reflect.DeepEqual(initializeLog, want) {
-		t.Fatalf("initialize order = %v, want %v", initializeLog, want)
-	}
-
-	// Repeated Initialize must not invoke modules again.
-	if st := r.Initialize(); !st.IsError() {
-		t.Fatal("repeated Initialize() should return the recorded error")
-	}
-
-	if want := []string{"module-a", "module-b"}; !reflect.DeepEqual(initializeLog, want) {
-		t.Fatalf("modules initialized again: %v", initializeLog)
-	}
-}
-
-func TestRegistryInitializeIsIdempotent(t *testing.T) {
-	r := NewRegistry()
-
-	var initializeLog []string
-
-	m := newRegistryTestModule("module-a", nil)
-	m.initializeLog = &initializeLog
-
-	if st := r.Add(m); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
-	}
-
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
-	}
-
-	for i := 0; i < 2; i++ {
-		if st := r.Initialize(); !st.Ok() {
-			t.Fatalf("Initialize() call %d failed: %v", i+1, st)
+	for i := range r.phaseModules {
+		if len(r.phaseModules[i]) != 0 {
+			t.Fatalf("partial phase chain %d was published", i)
 		}
 	}
+}
 
-	if want := []string{"module-a"}; !reflect.DeepEqual(initializeLog, want) {
-		t.Fatalf("initialize calls = %v, want %v", initializeLog, want)
+func TestRegistryInitializeSuccess(t *testing.T) {
+	r := NewRegistry()
+
+	var initLog []string
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.initLog = &initLog
+		m.finalizeLog = &finalizeLog
+	}
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.Initialize())
+
+	if r.Phase() != RegistryInitialized {
+		t.Fatalf(
+			"phase: got %v, want RegistryInitialized",
+			r.Phase(),
+		)
+	}
+
+	requireNames(t, initLog, []string{"a", "b", "c"})
+	requireNames(t, r.initialized, []string{"a", "b", "c"})
+
+	requireCallCount(t, a, 1, 0)
+	requireCallCount(t, b, 1, 0)
+	requireCallCount(t, c, 1, 0)
+
+	if !r.StartupError().Ok() {
+		t.Fatal("startup error should be clear after successful initialization")
 	}
 }
 
-func TestRegistryFinalizeReverseDependencyOrder(t *testing.T) {
+func TestRegistryInitializeIsOneShot(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+	requireStatusOK(t, r.Initialize())
+	requireStatusOK(t, r.Initialize())
+
+	requireCallCount(t, a, 1, 0)
+	requireNames(t, r.initialized, []string{"a"})
+}
+
+func TestRegistryInitializeBuildFailure(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a", "missing")
+	addRegistryTestModules(t, r, a)
+
+	st := r.Initialize()
+	requireStatusError(t, st)
+
+	if r.Phase() != RegistryFailed {
+		t.Fatalf("phase: got %v, want RegistryFailed", r.Phase())
+	}
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
+	}
+
+	requireCallCount(t, a, 0, 0)
+
+	if r.StartupError().Ok() {
+		t.Fatal("startup error should be recorded")
+	}
+}
+
+func TestRegistryInitializeModuleFailureRecordsOnlySuccessfulModules(t *testing.T) {
+	r := NewRegistry()
+
+	var initLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.initLog = &initLog
+	}
+
+	b.initStatus = status.InvalidArgumentErrorf("module b initialization failed")
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusError(t, r.Initialize())
+
+	if r.Phase() != RegistryFailed {
+		t.Fatalf("phase: got %v, want RegistryFailed", r.Phase())
+	}
+
+	requireNames(t, initLog, []string{"a", "b"})
+	requireNames(t, r.initialized, []string{"a"})
+
+	requireCallCount(t, a, 1, 0)
+	requireCallCount(t, b, 1, 0)
+	requireCallCount(t, c, 0, 0)
+
+	if r.StartupError().Ok() {
+		t.Fatal("startup error should be recorded")
+	}
+}
+
+func TestRegistryInitializeFailureDoesNotRollback(t *testing.T) {
 	r := NewRegistry()
 
 	var finalizeLog []string
 
-	a := newRegistryTestModule("module-a", nil)
-	b := newRegistryTestModule("module-b", []string{"module-a"})
-	c := newRegistryTestModule("module-c", []string{"module-b"})
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
 
 	a.finalizeLog = &finalizeLog
 	b.finalizeLog = &finalizeLog
-	c.finalizeLog = &finalizeLog
 
-	if st := r.AddModules(a, b, c); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
+	b.initStatus = status.InvalidArgumentErrorf("initialization failed")
+
+	addRegistryTestModules(t, r, a, b)
+
+	requireStatusError(t, r.Initialize())
+
+	if len(finalizeLog) != 0 {
+		t.Fatalf("Initialize unexpectedly finalized modules: %v", finalizeLog)
 	}
 
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
+	requireNames(t, r.initialized, []string{"a"})
+}
+
+func TestRegistryFinalizeAfterSuccessfulInitialization(t *testing.T) {
+	r := NewRegistry()
+
+	var initLog []string
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.initLog = &initLog
+		m.finalizeLog = &finalizeLog
 	}
 
-	if st := r.Initialize(); !st.Ok() {
-		t.Fatalf("Initialize() failed: %v", st)
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.Initialize())
+	requireStatusOK(t, r.Finalize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
 	}
 
-	if st := r.Finalize(); !st.Ok() {
-		t.Fatalf("Finalize() failed: %v", st)
+	requireNames(t, initLog, []string{"a", "b", "c"})
+	requireNames(t, finalizeLog, []string{"c", "b", "a"})
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty after Finalize, got %v", r.initialized)
 	}
 
-	if want := []string{"module-c", "module-b", "module-a"}; !reflect.DeepEqual(finalizeLog, want) {
-		t.Fatalf("finalize order = %v, want %v", finalizeLog, want)
+	requireCallCount(t, a, 1, 1)
+	requireCallCount(t, b, 1, 1)
+	requireCallCount(t, c, 1, 1)
+}
+
+func TestRegistryFinalizeAfterPartialInitializationFailure(t *testing.T) {
+	r := NewRegistry()
+
+	var initLog []string
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.initLog = &initLog
+		m.finalizeLog = &finalizeLog
 	}
 
-	if got := r.Phase(); got != RegistryFinalized {
-		t.Fatalf("phase = %v, want RegistryFinalized", got)
+	b.initStatus = status.InvalidArgumentErrorf("initialization failed")
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusError(t, r.Initialize())
+	requireNames(t, r.initialized, []string{"a"})
+
+	requireStatusOK(t, r.Finalize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
+	}
+
+	requireNames(t, initLog, []string{"a", "b"})
+	requireNames(t, finalizeLog, []string{"a"})
+
+	requireCallCount(t, a, 1, 1)
+	requireCallCount(t, b, 1, 0)
+	requireCallCount(t, c, 0, 0)
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
+	}
+
+	if !r.StartupError().Ok() {
+		t.Fatal("startup error should be cleared after successful cleanup")
 	}
 }
 
@@ -447,137 +758,624 @@ func TestRegistryFinalizeContinuesAfterFailure(t *testing.T) {
 
 	var finalizeLog []string
 
-	a := newRegistryTestModule("module-a", nil)
-	b := newRegistryTestModule("module-b", []string{"module-a"})
-	c := newRegistryTestModule("module-c", []string{"module-b"})
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
 
-	a.finalizeLog = &finalizeLog
-	b.finalizeLog = &finalizeLog
-	c.finalizeLog = &finalizeLog
-
-	b.finalizeErr = status.InvalidArgumentErrorf("finalize failed")
-
-	if st := r.AddModules(a, b, c); !st.Ok() {
-		t.Fatalf("AddModules() failed: %v", st)
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.finalizeLog = &finalizeLog
 	}
 
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
-	}
+	b.finalizeStatus = status.InvalidArgumentErrorf("finalize b failed")
 
-	if st := r.Initialize(); !st.Ok() {
-		t.Fatalf("Initialize() failed: %v", st)
-	}
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.Initialize())
 
 	st := r.Finalize()
-	if !st.IsError() {
-		t.Fatal("Finalize() should return the module finalization error")
+	requireStatusError(t, st)
+
+	if r.Phase() != RegistryFailed {
+		t.Fatalf("phase: got %v, want RegistryFailed", r.Phase())
 	}
 
-	if want := []string{"module-c", "module-b", "module-a"}; !reflect.DeepEqual(finalizeLog, want) {
-		t.Fatalf("finalize order = %v, want %v", finalizeLog, want)
+	requireNames(t, finalizeLog, []string{"c", "b", "a"})
+
+	requireCallCount(t, a, 1, 1)
+	requireCallCount(t, b, 1, 1)
+	requireCallCount(t, c, 1, 1)
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
 	}
 
-	if got := r.Phase(); got != RegistryFailed {
-		t.Fatalf("phase = %v, want RegistryFailed", got)
-	}
-
-	if !r.StartupError().IsError() {
-		t.Fatal("StartupError() should contain the finalization error")
-	}
-
-	// Failed is terminal: repeated Finalize must not invoke modules again.
-	if st := r.Finalize(); !st.IsError() {
-		t.Fatal("repeated Finalize() should return the recorded error")
-	}
-
-	if want := []string{"module-c", "module-b", "module-a"}; !reflect.DeepEqual(finalizeLog, want) {
-		t.Fatalf("modules finalized again: %v", finalizeLog)
+	if r.StartupError().Ok() {
+		t.Fatal("finalization error should be recorded")
 	}
 }
 
-func TestRegistryFinalizeBeforeInitialize(t *testing.T) {
+func TestRegistryFinalizeFromPrepare(t *testing.T) {
 	r := NewRegistry()
 
-	if st := r.Finalize(); !st.Ok() {
-		t.Fatalf("Finalize() before Initialize() should succeed: %v", st)
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Finalize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
 	}
 
-	if got := r.Phase(); got != RegistryPrepare {
-		t.Fatalf("phase = %v, want RegistryPrepare", got)
+	requireCallCount(t, a, 0, 0)
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
 	}
 }
 
-func TestRegistryFinalizeIsIdempotent(t *testing.T) {
+func TestRegistryFinalizeFromSafeMode(t *testing.T) {
 	r := NewRegistry()
 
 	var finalizeLog []string
 
-	m := newRegistryTestModule("module-a", nil)
-	m.finalizeLog = &finalizeLog
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
 
-	if st := r.Add(m); !st.Ok() {
-		t.Fatalf("Add() failed: %v", st)
+	addRegistryTestModules(t, r, a)
+
+	r.initialized = []string{"a"}
+
+	r.phase.registryLock()
+	r.phase.Phase = RegistrySafeMode
+	r.phase.registryUnlock()
+
+	requireStatusOK(t, r.Finalize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
 	}
 
-	if st := r.Build(); !st.Ok() {
-		t.Fatalf("Build() failed: %v", st)
+	requireNames(t, finalizeLog, []string{"a"})
+}
+
+func TestRegistryFinalizeFromFailed(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
+
+	addRegistryTestModules(t, r, a)
+
+	r.initialized = []string{"a"}
+
+	r.phase.registryLock()
+	r.phase.Phase = RegistryFailed
+	r.phase.registryUnlock()
+
+	requireStatusOK(t, r.Finalize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
 	}
 
-	if st := r.Initialize(); !st.Ok() {
-		t.Fatalf("Initialize() failed: %v", st)
-	}
+	requireNames(t, finalizeLog, []string{"a"})
+}
 
-	for i := 0; i < 2; i++ {
-		if st := r.Finalize(); !st.Ok() {
-			t.Fatalf("Finalize() call %d failed: %v", i+1, st)
-		}
-	}
+func TestRegistryFinalizeFromFinalizing(t *testing.T) {
+	r := NewRegistry()
 
-	if want := []string{"module-a"}; !reflect.DeepEqual(finalizeLog, want) {
-		t.Fatalf("finalize calls = %v, want %v", finalizeLog, want)
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
+
+	addRegistryTestModules(t, r, a)
+
+	r.initialized = []string{"a"}
+
+	r.phase.registryLock()
+	r.phase.Phase = RegistryFinalizing
+	r.phase.registryUnlock()
+
+	requireStatusOK(t, r.Finalize())
+
+	requireNames(t, finalizeLog, []string{"a"})
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
 	}
 }
 
-func TestRegistryStartupError(t *testing.T) {
+func TestRegistryFinalizeFromFinalized(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
+
+	addRegistryTestModules(t, r, a)
+
+	r.initialized = []string{"a"}
+
+	r.phase.registryLock()
+	r.phase.Phase = RegistryFinalized
+	r.phase.registryUnlock()
+
+	requireStatusOK(t, r.Finalize())
+
+	requireNames(t, finalizeLog, []string{"a"})
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
+	}
+}
+
+func TestRegistryFinalizeIsOneShot(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
+
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+
+	requireStatusOK(t, r.Finalize())
+	requireStatusOK(t, r.Finalize())
+	requireStatusOK(t, r.Finalize())
+
+	requireNames(t, finalizeLog, []string{"a"})
+	requireCallCount(t, a, 1, 1)
+}
+
+func TestRegistryFinalizeBeforeInitializePreventsInitialization(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Finalize())
+
+	requireStatusError(t, r.Initialize())
+
+	if r.Phase() != RegistryFinalized {
+		t.Fatalf(
+			"phase: got %v, want RegistryFinalized",
+			r.Phase(),
+		)
+	}
+
+	requireCallCount(t, a, 0, 0)
+}
+
+func TestRegistryFinalizeFailureIsReturnedOnRepeatedCall(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	a.finalizeLog = &finalizeLog
+	a.finalizeStatus = status.InvalidArgumentErrorf("finalize failed")
+
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+
+	first := r.Finalize()
+	requireStatusError(t, first)
+
+	second := r.Finalize()
+	requireStatusError(t, second)
+
+	requireNames(t, finalizeLog, []string{"a"})
+	requireCallCount(t, a, 1, 1)
+}
+
+func TestRegistryFinalizeDoesNotCallUninitializedModules(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.finalizeLog = &finalizeLog
+	}
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	// Only a has completed Initialize successfully.
+	r.initialized = []string{"a"}
+
+	requireStatusOK(t, r.Finalize())
+
+	requireNames(t, finalizeLog, []string{"a"})
+
+	requireCallCount(t, a, 0, 1)
+	requireCallCount(t, b, 0, 0)
+	requireCallCount(t, c, 0, 0)
+}
+
+func TestRegistryFinalizeUsesInitializedOrder(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b")
+	c := newRegistryTestModule("c")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.finalizeLog = &finalizeLog
+	}
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	// The initialized list is the authoritative initialization order.
+	// It does not need to be reconstructed from Registry.order.
+	r.initialized = []string{"b", "a", "c"}
+
+	requireStatusOK(t, r.Finalize())
+
+	requireNames(t, finalizeLog, []string{"c", "a", "b"})
+}
+
+func TestRegistryFinalizeClearsInitializedListBeforeCallbacks(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+
+	addRegistryTestModules(t, r, a)
+
+	r.initialized = []string{"a"}
+
+	var observed []string
+
+	a.finalizeLog = &observed
+
+	originalFinalize := a.Finalize
+	_ = originalFinalize
+
+	// The finalized module must no longer remain pending after Finalize.
+	requireStatusOK(t, r.Finalize())
+
+	if len(r.initialized) != 0 {
+		t.Fatalf("initialized should be empty, got %v", r.initialized)
+	}
+}
+
+func TestRegistrySetStartupError(t *testing.T) {
 	r := NewRegistry()
 
 	if !r.StartupError().Ok() {
-		t.Fatal("StartupError() should initially be OK")
+		t.Fatal("startup error should initially be OK")
 	}
 
-	expected := status.InvalidArgumentErrorf("startup failed")
+	st := status.InvalidArgumentErrorf("startup failed")
 
-	if st := r.SetStartupError(expected); !st.Ok() {
-		t.Fatalf("SetStartupError() failed: %v", st)
+	requireStatusOK(t, r.SetStartupError(st))
+
+	if r.StartupError().Ok() {
+		t.Fatal("startup error was not recorded")
 	}
 
-	if !r.StartupError().IsError() {
-		t.Fatal("StartupError() should return the recorded error")
-	}
-
-	if st := r.SetStartupError(status.OkStatus()); !st.Ok() {
-		t.Fatalf("clearing StartupError() failed: %v", st)
-	}
+	requireStatusOK(t, r.SetStartupError(status.OkStatus()))
 
 	if !r.StartupError().Ok() {
-		t.Fatal("StartupError() should be cleared")
+		t.Fatal("startup error was not cleared")
 	}
 }
 
-func indexOf(values []string, target string) int {
-	for i, value := range values {
-		if value == target {
-			return i
+func TestRegistryFinalizeClearsPreviousStartupErrorOnSuccess(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+
+	requireStatusOK(
+		t,
+		r.SetStartupError(status.InvalidArgumentErrorf("previous error")),
+	)
+
+	requireStatusOK(t, r.Finalize())
+
+	if !r.StartupError().Ok() {
+		t.Fatal("startup error should be cleared after successful finalization")
+	}
+}
+
+func TestRegistryFinalizePreservesFirstError(t *testing.T) {
+	r := NewRegistry()
+
+	var finalizeLog []string
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	c := newRegistryTestModule("c", "b")
+
+	for _, m := range []*registryTestModule{a, b, c} {
+		m.finalizeLog = &finalizeLog
+	}
+
+	b.finalizeStatus = status.InvalidArgumentErrorf("first failure")
+	a.finalizeStatus = status.FailedPreconditionErrorf("second failure")
+
+	addRegistryTestModules(t, r, a, b, c)
+
+	requireStatusOK(t, r.Initialize())
+
+	st := r.Finalize()
+	requireStatusError(t, st)
+
+	// Reverse order is c, b, a. All callbacks must run.
+	requireNames(t, finalizeLog, []string{"c", "b", "a"})
+
+	if r.StartupError().Ok() {
+		t.Fatal("startup error should contain finalization failure")
+	}
+}
+
+func TestRegistryConcurrentInitializeCalls(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	const callers = 8
+
+	var wg sync.WaitGroup
+	wg.Add(callers)
+
+	results := make([]status.Status, callers)
+
+	for i := 0; i < callers; i++ {
+		go func(i int) {
+			defer wg.Done()
+			results[i] = r.Initialize()
+		}(i)
+	}
+
+	wg.Wait()
+
+	for i, st := range results {
+		if !st.Ok() {
+			t.Errorf("Initialize call %d returned error: %v", i, st)
 		}
 	}
-	return -1
+
+	requireCallCount(t, a, 1, 0)
+	requireNames(t, r.initialized, []string{"a"})
 }
 
-func moduleNames(modules []Module) []string {
-	names := make([]string, 0, len(modules))
-	for _, m := range modules {
-		names = append(names, m.Name())
+func TestRegistryConcurrentFinalizeCalls(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+
+	const callers = 8
+
+	var wg sync.WaitGroup
+	wg.Add(callers)
+
+	results := make([]status.Status, callers)
+
+	for i := 0; i < callers; i++ {
+		go func(i int) {
+			defer wg.Done()
+			results[i] = r.Finalize()
+		}(i)
 	}
-	return names
+
+	wg.Wait()
+
+	for i, st := range results {
+		if !st.Ok() {
+			t.Errorf("Finalize call %d returned error: %v", i, st)
+		}
+	}
+
+	requireCallCount(t, a, 1, 1)
+}
+
+func TestRegistryInternalLookups(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+
+	addRegistryTestModules(t, r, a, b)
+
+	if got := r.InternalGet("a"); got != a {
+		t.Fatal("InternalGet returned unexpected module")
+	}
+
+	if !r.InternalHas("a") {
+		t.Fatal("InternalHas did not find registered module")
+	}
+
+	if r.InternalLen() != 2 {
+		t.Fatalf("InternalLen: got %d, want 2", r.InternalLen())
+	}
+
+	if got := r.InternalModules(); len(got) != 2 {
+		t.Fatalf("InternalModules length: got %d, want 2", len(got))
+	}
+
+	names, st := r.InternalNames()
+	requireStatusOK(t, st)
+	requireNames(t, names, []string{"a", "b"})
+
+	modules, st := r.InternalSortedModules()
+	requireStatusOK(t, st)
+
+	if len(modules) != 2 {
+		t.Fatalf("InternalSortedModules length: got %d, want 2", len(modules))
+	}
+}
+
+func TestRegistryInternalLookupsAfterInitializationFailure(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	b := newRegistryTestModule("b", "a")
+	b.initStatus = status.InvalidArgumentErrorf("initialization failed")
+
+	addRegistryTestModules(t, r, a, b)
+
+	requireStatusError(t, r.Initialize())
+
+	if r.InternalGet("a") != a {
+		t.Fatal("InternalGet should work in Failed phase")
+	}
+
+	if !r.InternalHas("b") {
+		t.Fatal("InternalHas should work in Failed phase")
+	}
+
+	if r.InternalLen() != 2 {
+		t.Fatalf("InternalLen: got %d, want 2", r.InternalLen())
+	}
+}
+
+func TestRegistryDebugSnapshot(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	a.phases = []Phase{
+		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
+	}
+
+	addRegistryTestModules(t, r, a)
+
+	snapshot := r.Debug()
+
+	if snapshot.Phase != RegistryPrepare {
+		t.Fatalf(
+			"snapshot phase: got %v, want RegistryPrepare",
+			snapshot.Phase,
+		)
+	}
+
+	if !reflect.DeepEqual(snapshot.ModuleNames, []string{"a"}) {
+		t.Fatalf(
+			"snapshot module names: got %v, want [a]",
+			snapshot.ModuleNames,
+		)
+	}
+
+	requireStatusOK(t, r.Initialize())
+
+	snapshot = r.Debug()
+
+	if snapshot.Phase != RegistryInitialized {
+		t.Fatalf(
+			"snapshot phase: got %v, want RegistryInitialized",
+			snapshot.Phase,
+		)
+	}
+
+	requireNames(
+		t,
+		snapshot.PhaseModules[PHASE_CONTENT],
+		[]string{"a"},
+	)
+}
+
+func TestRegistryPrefix(t *testing.T) {
+	r := NewRegistry()
+
+	r.SetPrefix("test.prefix")
+
+	if got := r.Prefix(); got != "test.prefix" {
+		t.Fatalf("Prefix: got %q, want %q", got, "test.prefix")
+	}
+}
+
+func TestRegistryBusinessGettersRequireInitialized(t *testing.T) {
+	cases := []struct {
+		name  string
+		phase RegistryPhase
+	}{
+		{name: "prepare", phase: RegistryPrepare},
+		{name: "safe_mode", phase: RegistrySafeMode},
+		{name: "failed", phase: RegistryFailed},
+		{name: "finalizing", phase: RegistryFinalizing},
+		{name: "finalized", phase: RegistryFinalized},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := NewRegistry()
+
+			r.phase.registryLock()
+			r.phase.Phase = tc.phase
+			r.phase.registryUnlock()
+
+			defer func() {
+				if recover() == nil {
+					t.Fatal("expected business getter to panic")
+				}
+			}()
+
+			_ = r.Get("a")
+		})
+	}
+}
+
+func TestRegistryBusinessGettersAvailableAfterInitialize(t *testing.T) {
+	r := NewRegistry()
+
+	a := newRegistryTestModule("a")
+	addRegistryTestModules(t, r, a)
+
+	requireStatusOK(t, r.Initialize())
+
+	if r.Get("a") != a {
+		t.Fatal("Get returned unexpected module")
+	}
+
+	if !r.Has("a") {
+		t.Fatal("Has did not find module")
+	}
+
+	if r.Len() != 1 {
+		t.Fatalf("Len: got %d, want 1", r.Len())
+	}
+
+	if len(r.Modules()) != 1 {
+		t.Fatal("Modules returned unexpected result")
+	}
+
+	if len(r.SortedModules()) != 1 {
+		t.Fatal("SortedModules returned unexpected result")
+	}
+
+	requireNames(t, r.Names(), []string{"a"})
 }

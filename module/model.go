@@ -15,6 +15,8 @@
 package module
 
 import (
+	"sync"
+
 	"github.com/kumo-go/kconfig"
 	"github.com/kumo-go/status"
 )
@@ -127,6 +129,57 @@ const (
 	PHASE_ACTIVE
 )
 
+// RegistryPhase represents the lifecycle phase of a Registry.
+type RegistryPhase uint32
+
+const (
+	RegistryPrepare RegistryPhase = iota
+	RegistryInitialized
+	RegistrySafeMode
+	RegistryFinalized
+	RegistryFinalizing
+	RegistryFailed
+)
+
+// LockToken synchronizes the Registry lifecycle with module service execution.
+//
+// The Registry and all registered modules share the same LockToken instance.
+// It protects the registry lifecycle state and prevents module finalization
+// while module services are still running.
+//
+// The Registry acquires the write lock when changing the lifecycle state.
+// Modules acquire the read lock while providing services. This ensures that
+// lifecycle transitions wait for active module services to finish and prevent
+// new services from starting after the Registry leaves the initialized state.
+//
+// Phase must only be accessed or modified while holding the corresponding
+// lock. It must not be accessed directly without synchronization.
+type LockToken struct {
+	Phase RegistryPhase
+	mu    sync.RWMutex
+}
+
+// registryLock acquires the exclusive lock for Registry lifecycle transitions.
+func (l *LockToken) registryLock() {
+	l.mu.Lock()
+}
+
+// registryUnlock releases the exclusive lock acquired by registryLock.
+func (l *LockToken) registryUnlock() {
+	l.mu.Unlock()
+}
+
+// ModuleLock acquires a shared read lock while a module provides services.
+// The lock prevents Registry lifecycle transitions until the module releases it.
+func (l *LockToken) ModuleLock() {
+	l.mu.RLock()
+}
+
+// ModuleUnlock releases the shared read lock acquired by ModuleLock.
+func (l *LockToken) ModuleUnlock() {
+	l.mu.RUnlock()
+}
+
 // Phase declares a module's participation mode in a specific request phase.
 //
 // PhaseSeq identifies the request processing phase.
@@ -201,6 +254,33 @@ type Module interface {
 	// It is called once per registered module, independently of how many
 	// phases the module participates in.
 	Finalize() status.Status
+
+	// SetToken assigns the shared Registry LockToken to the module.
+	//
+	// The Registry calls this method during module registration or preparation,
+	// before module initialization. All modules registered in the same Registry
+	// receive the same LockToken instance.
+	//
+	// Implementations must retain the supplied pointer rather than copying the
+	// LockToken. The token is used to synchronize module service execution with
+	// Registry lifecycle transitions.
+	//
+	// Module implementations should follow these rules:
+	//
+	//   - Store the supplied pointer for subsequent service operations.
+	//   - Do not modify LockToken.Phase directly.
+	//   - Before providing a service, acquire the token through ModuleLock().
+	//   - Check the Registry phase while holding the read lock.
+	//   - Only provide services in RegistryInitialized or RegistrySafeMode.
+	//   - Hold the read lock for the entire service operation.
+	//   - Release the lock with Unlock() when the operation completes.
+	//   - Do not retain the read lock beyond the service operation.
+	//
+	// The Registry uses the exclusive lock to change its lifecycle state.
+	// Consequently, Registry finalization waits for active module services to
+	// finish, and no new service can start after the Registry enters its
+	// finalizing state.
+	SetToken(token *LockToken)
 
 	// Dependencies returns the names of modules that this module depends on.
 	//
