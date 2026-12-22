@@ -1,6 +1,6 @@
-# Beego [![Test](https://github.com/beego/beego/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/melon.svg)](https://pkg.go.dev/github.com/kumo-go/melon)
+# Melon [![Test](https://github.com/kumo-go/melon/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/melon.svg)](https://pkg.go.dev/github.com/kumo-go/melon)
 
-Beego is used for rapid development of enterprise application in Go, including RESTful APIs, web apps and backend services.
+Melon is used for rapid development of enterprise application in Go, including RESTful APIs, web apps and backend services.
 
 It is inspired by Tornado, Sinatra and Flask. beego has some Go-specific features such as interfaces and struct embedding.
 

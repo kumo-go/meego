@@ -575,7 +575,7 @@ func (d *dbBase) InsertOrUpdateSQL(names []string, values *[]interface{}, mi *mo
 		}
 		args0 = strings.ToLower(args[0])
 	default:
-		return "", fmt.Errorf("`%s` nonsupport InsertOrUpdate in beego", a.DriverName)
+		return "", fmt.Errorf("`%s` nonsupport InsertOrUpdate in melon", a.DriverName)
 	}
 
 	argsMap := map[string]string{}

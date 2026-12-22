@@ -443,11 +443,11 @@ func (input *MelonInput) ParseFormOrMultiForm(maxMemory int64) error {
 func (input *MelonInput) Bind(dest interface{}, key string) error {
 	value := reflect.ValueOf(dest)
 	if value.Kind() != reflect.Ptr {
-		return errors.New("beego: non-pointer passed to Bind: " + key)
+		return errors.New("melon: non-pointer passed to Bind: " + key)
 	}
 	value = value.Elem()
 	if !value.CanSet() {
-		return errors.New("beego: non-settable variable passed to Bind: " + key)
+		return errors.New("melon: non-settable variable passed to Bind: " + key)
 	}
 	typ := value.Type()
 	// Get real type if dest define with interface{}.
@@ -457,7 +457,7 @@ func (input *MelonInput) Bind(dest interface{}, key string) error {
 	}
 	rv := input.bind(key, typ)
 	if !rv.IsValid() {
-		return errors.New("beego: reflect value is empty")
+		return errors.New("melon: reflect value is empty")
 	}
 	value.Set(rv)
 	return nil

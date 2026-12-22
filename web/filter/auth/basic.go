@@ -29,7 +29,7 @@
 // Advanced Usage:
 //
 //	func SecretAuth(username, password string) bool {
-//		return username == "astaxie" && password == "helloBeego"
+//		return username == "astaxie" && password == "helloMelon"
 //	}
 //	authPlugin := auth.NewBasicAuthenticator(SecretAuth, "Authorization Required")
 //	melon.InsertFilter("*", melon.BeforeRouter,authPlugin)

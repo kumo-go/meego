@@ -924,7 +924,7 @@ func printTree(resultList *[][]string, t *Tree) {
 	}
 	for _, l := range t.leaves {
 		if v, ok := l.runObject.(*ControllerInfo); ok {
-			if v.routerType == routerTypeBeego {
+			if v.routerType == routerTypeMelon {
 				result := []string{
 					template.HTMLEscapeString(v.pattern),
 					template.HTMLEscapeString(fmt.Sprintf("%s", v.methods)),

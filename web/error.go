@@ -189,7 +189,7 @@ var errtpl = `
 					{{.Content}}
 					<a href="/" title="Home" class="button">Go Home</a><br />
 
-					<br>Powered by beego {{.MelonVersion}}
+					<br>Powered by kumo {{.MelonVersion}}
 				</div>
 			</div>
 		</div>
@@ -375,7 +375,7 @@ func payloadTooLarge(rw http.ResponseWriter, r *http.Request) {
 }
 
 func responseError(rw http.ResponseWriter, r *http.Request, errCode int, errContent string) {
-	t, _ := template.New("beegoerrortemp").Parse(errtpl)
+	t, _ := template.New("melonerrortemp").Parse(errtpl)
 	data := M{
 		"Title":        http.StatusText(errCode),
 		"MelonVersion": melon.VERSION,

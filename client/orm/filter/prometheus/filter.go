@@ -47,7 +47,7 @@ var (
 func (builder *FilterChainBuilder) FilterChain(next orm.Filter) orm.Filter {
 	initSummaryVec.Do(func() {
 		summaryVec = prometheus.NewSummaryVec(prometheus.SummaryOpts{
-			Name:      "beego",
+			Name:      "melon",
 			Subsystem: "orm_operation",
 			ConstLabels: map[string]string{
 				"server":  builder.ServerName,

@@ -32,16 +32,16 @@ import (
 )
 
 var (
-	melonTplFuncMap           = make(template.FuncMap)
-	beeViewPathTemplateLocked = false
-	// beeViewPathTemplates caching map and supported template file extensions per view
-	beeViewPathTemplates = make(map[string]map[string]*template.Template)
-	templatesLock        sync.RWMutex
-	// beeTemplateExt stores the template extension which will build
-	beeTemplateExt = []string{"tpl", "html", "gohtml"}
-	// beeTemplatePreprocessors stores associations of extension -> preprocessor handler
-	beeTemplateEngines = map[string]templatePreProcessor{}
-	beeTemplateFS      = defaultFSFunc
+	melonTplFuncMap       = make(template.FuncMap)
+	melPathTemplateLocked = false
+	// melPathTemplates caching map and supported template file extensions per view
+	melPathTemplates = make(map[string]map[string]*template.Template)
+	templatesLock    sync.RWMutex
+	// melTemplateExt stores the template extension which will build
+	melTemplateExt = []string{"tpl", "html", "gohtml"}
+	// melTemplatePreprocessors stores associations of extension -> preprocessor handler
+	melTemplateEngines = map[string]templatePreProcessor{}
+	melTemplateFS      = defaultFSFunc
 )
 
 // ExecuteTemplate applies the template with name  to the specified data object,
@@ -59,8 +59,8 @@ func ExecuteViewPathTemplate(wr io.Writer, name string, viewPath string, data in
 		templatesLock.RLock()
 		defer templatesLock.RUnlock()
 	}
-	if beeTemplates, ok := beeViewPathTemplates[viewPath]; ok {
-		if t, ok := beeTemplates[name]; ok {
+	if elTemplates, ok := melPathTemplates[viewPath]; ok {
+		if t, ok := elTemplates[name]; ok {
 			var err error
 			if t.Lookup(name) != nil {
 				err = t.ExecuteTemplate(wr, name, data)
@@ -142,9 +142,9 @@ func (tf *templateFile) visit(paths string, f os.FileInfo, err error) error {
 	return nil
 }
 
-// HasTemplateExt return this path contains supported template extension of beego or not.
+// HasTemplateExt return this path contains supported template extension of melon or not.
 func HasTemplateExt(paths string) bool {
-	for _, v := range beeTemplateExt {
+	for _, v := range melTemplateExt {
 		if strings.HasSuffix(paths, "."+v) {
 			return true
 		}
@@ -154,37 +154,37 @@ func HasTemplateExt(paths string) bool {
 
 // AddTemplateExt add new extension for template.
 func AddTemplateExt(ext string) {
-	for _, v := range beeTemplateExt {
+	for _, v := range melTemplateExt {
 		if v == ext {
 			return
 		}
 	}
-	beeTemplateExt = append(beeTemplateExt, ext)
+	melTemplateExt = append(melTemplateExt, ext)
 }
 
 // AddViewPath adds a new path to the supported view paths.
 // Can later be used by setting a controller ViewPath to this folder
 // will panic if called after melon.Run()
 func AddViewPath(viewPath string) error {
-	if beeViewPathTemplateLocked {
-		if _, exist := beeViewPathTemplates[viewPath]; exist {
+	if melPathTemplateLocked {
+		if _, exist := melPathTemplates[viewPath]; exist {
 			return nil // Ignore if viewpath already exists
 		}
 		panic("Can not add new view paths after melon.Run()")
 	}
-	beeViewPathTemplates[viewPath] = make(map[string]*template.Template)
+	melPathTemplates[viewPath] = make(map[string]*template.Template)
 	return BuildTemplate(viewPath)
 }
 
 func lockViewPaths() {
-	beeViewPathTemplateLocked = true
+	melPathTemplateLocked = true
 }
 
 // BuildTemplate will build all template files in a directory.
-// it makes beego can render any template file in view directory.
+// it makes melon can render any template file in view directory.
 func BuildTemplate(dir string, files ...string) error {
 	var err error
-	fs := beeTemplateFS()
+	fs := melTemplateFS()
 	f, err := fs.Open(dir)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -194,7 +194,7 @@ func BuildTemplate(dir string, files ...string) error {
 	}
 	defer f.Close()
 
-	beeTemplates, ok := beeViewPathTemplates[dir]
+	elTemplates, ok := melPathTemplates[dir]
 	if !ok {
 		panic("Unknown view path: " + dir)
 	}
@@ -216,7 +216,7 @@ func BuildTemplate(dir string, files ...string) error {
 				var t *template.Template
 				if len(ext) == 0 {
 					t, err = getTemplate(self.root, fs, file, v...)
-				} else if fn, ok := beeTemplateEngines[ext[1:]]; ok {
+				} else if fn, ok := melTemplateEngines[ext[1:]]; ok {
 					t, err = fn(self.root, file, melonTplFuncMap)
 				} else {
 					t, err = getTemplate(self.root, fs, file, v...)
@@ -226,7 +226,7 @@ func BuildTemplate(dir string, files ...string) error {
 					templatesLock.Unlock()
 					return err
 				}
-				beeTemplates[file] = t
+				elTemplates[file] = t
 				templatesLock.Unlock()
 			}
 		}
@@ -361,16 +361,16 @@ func defaultFSFunc() http.FileSystem {
 
 // SetTemplateFSFunc set default filesystem function
 func SetTemplateFSFunc(fnt templateFSFunc) {
-	beeTemplateFS = fnt
+	melTemplateFS = fnt
 }
 
-// SetViewsPath sets view directory path in beego application.
+// SetViewsPath sets view directory path in melon application.
 func SetViewsPath(path string) *HttpServer {
 	BConfig.WebConfig.ViewsPath = path
 	return BeeApp
 }
 
-// SetStaticPath sets static directory path and proper url pattern in beego application.
+// SetStaticPath sets static directory path and proper url pattern in melon application.
 // if melon.SetStaticPath("static","public"), visit /static/* to load static file in folder "public".
 func SetStaticPath(url string, path string) *HttpServer {
 	if !strings.HasPrefix(url, "/") {
@@ -383,7 +383,7 @@ func SetStaticPath(url string, path string) *HttpServer {
 	return BeeApp
 }
 
-// DelStaticPath removes the static folder setting in this url pattern in beego application.
+// DelStaticPath removes the static folder setting in this url pattern in melon application.
 func DelStaticPath(url string) *HttpServer {
 	if !strings.HasPrefix(url, "/") {
 		url = "/" + url
@@ -398,6 +398,6 @@ func DelStaticPath(url string) *HttpServer {
 // AddTemplateEngine add a new templatePreProcessor which support extension
 func AddTemplateEngine(extension string, fn templatePreProcessor) *HttpServer {
 	AddTemplateExt(extension)
-	beeTemplateEngines[extension] = fn
+	melTemplateEngines[extension] = fn
 	return BeeApp
 }

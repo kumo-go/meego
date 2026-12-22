@@ -145,7 +145,7 @@ func TestParseForm(t *testing.T) {
 		"Intro":        []string{"I am an engineer!"},
 		"strbool":      []string{"yes"},
 		"date":         []string{"2014-11-12"},
-		"organization": []string{"beego"},
+		"organization": []string{"melon"},
 		"title":        []string{"CXO"},
 		"hobby":        []string{"", "Basketball", "Football"},
 		"memo":         []string{"nothing"},
@@ -181,8 +181,8 @@ func TestParseForm(t *testing.T) {
 	if y != 2014 || m.String() != "November" || d != 12 {
 		t.Errorf("Date should equal `2014-11-12`, but got `%v`", u.Date.String())
 	}
-	if u.Organization != "beego" {
-		t.Errorf("Organization should equal `beego`, but got `%v`", u.Organization)
+	if u.Organization != "melon" {
+		t.Errorf("Organization should equal `melon`, but got `%v`", u.Organization)
 	}
 	if u.Title != "CXO" {
 		t.Errorf("Title should equal `CXO`, but got `%v`", u.Title)

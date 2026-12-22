@@ -27,6 +27,6 @@ var (
 )
 
 const (
-	// VERSION represent beego web framework version.
+	// VERSION represent melon web framework version.
 	VERSION = "2.0.0"
 )

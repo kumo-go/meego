@@ -24,9 +24,9 @@ import (
 type Client struct {
 	Name       string
 	Endpoint   string
-	CommonOpts []BeegoHTTPRequestOption
+	CommonOpts []MelonHTTPRequestOption
 
-	Setting BeegoHTTPSettings
+	Setting MelonHTTPSettings
 }
 
 // HTTPResponseCarrier If value implement HTTPResponseCarrier. http.Response will pass to SetHTTPResponse
@@ -69,7 +69,7 @@ func NewClient(name string, endpoint string, opts ...ClientOption) (*Client, err
 	return res, nil
 }
 
-func (c *Client) customReq(req *BeegoHTTPRequest, opts []BeegoHTTPRequestOption) {
+func (c *Client) customReq(req *MelonHTTPRequest, opts []MelonHTTPRequestOption) {
 	req.Setting(c.Setting)
 	opts = append(c.CommonOpts, opts...)
 	for _, o := range opts {
@@ -78,7 +78,7 @@ func (c *Client) customReq(req *BeegoHTTPRequest, opts []BeegoHTTPRequestOption)
 }
 
 // handleResponse try to parse body to meaningful value
-func (c *Client) handleResponse(value interface{}, req *BeegoHTTPRequest) error {
+func (c *Client) handleResponse(value interface{}, req *MelonHTTPRequest) error {
 	// make sure req.resp is not nil
 	_, err := req.Bytes()
 	if err != nil {
@@ -94,7 +94,7 @@ func (c *Client) handleResponse(value interface{}, req *BeegoHTTPRequest) error 
 }
 
 // handleCarrier set http data to value
-func (c *Client) handleCarrier(value interface{}, req *BeegoHTTPRequest) error {
+func (c *Client) handleCarrier(value interface{}, req *MelonHTTPRequest) error {
 	if value == nil {
 		return nil
 	}
@@ -132,14 +132,14 @@ func (c *Client) handleCarrier(value interface{}, req *BeegoHTTPRequest) error {
 }
 
 // Get Send a GET request and try to give its result value
-func (c *Client) Get(value interface{}, path string, opts ...BeegoHTTPRequestOption) error {
+func (c *Client) Get(value interface{}, path string, opts ...MelonHTTPRequestOption) error {
 	req := Get(c.Endpoint + path)
 	c.customReq(req, opts)
 	return c.handleResponse(value, req)
 }
 
 // Post Send a POST request and try to give its result value
-func (c *Client) Post(value interface{}, path string, body interface{}, opts ...BeegoHTTPRequestOption) error {
+func (c *Client) Post(value interface{}, path string, body interface{}, opts ...MelonHTTPRequestOption) error {
 	req := Post(c.Endpoint + path)
 	c.customReq(req, opts)
 	if body != nil {
@@ -149,7 +149,7 @@ func (c *Client) Post(value interface{}, path string, body interface{}, opts ...
 }
 
 // Put Send a Put request and try to give its result value
-func (c *Client) Put(value interface{}, path string, body interface{}, opts ...BeegoHTTPRequestOption) error {
+func (c *Client) Put(value interface{}, path string, body interface{}, opts ...MelonHTTPRequestOption) error {
 	req := Put(c.Endpoint + path)
 	c.customReq(req, opts)
 	if body != nil {
@@ -159,14 +159,14 @@ func (c *Client) Put(value interface{}, path string, body interface{}, opts ...B
 }
 
 // Delete Send a Delete request and try to give its result value
-func (c *Client) Delete(value interface{}, path string, opts ...BeegoHTTPRequestOption) error {
+func (c *Client) Delete(value interface{}, path string, opts ...MelonHTTPRequestOption) error {
 	req := Delete(c.Endpoint + path)
 	c.customReq(req, opts)
 	return c.handleResponse(value, req)
 }
 
 // Head Send a Head request and try to give its result value
-func (c *Client) Head(value interface{}, path string, opts ...BeegoHTTPRequestOption) error {
+func (c *Client) Head(value interface{}, path string, opts ...MelonHTTPRequestOption) error {
 	req := Head(c.Endpoint + path)
 	c.customReq(req, opts)
 	return c.handleResponse(value, req)

@@ -21,4 +21,4 @@ import (
 
 type FilterChain func(next Filter) Filter
 
-type Filter func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error)
+type Filter func(ctx context.Context, req *MelonHTTPRequest) (*http.Response, error)

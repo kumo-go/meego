@@ -25,7 +25,7 @@ var (
 
 // TestHTTPRequest beego test request client
 type TestHTTPRequest struct {
-	httplib.BeegoHTTPRequest
+	httplib.MelonHTTPRequest
 }
 
 func SetTestingPort(p string) {

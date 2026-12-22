@@ -61,7 +61,7 @@ func (builder *FilterChainBuilder) FilterChain(next web.FilterFunc) web.FilterFu
 
 func (builder *FilterChainBuilder) buildVec() *prometheus.SummaryVec {
 	summaryVec := prometheus.NewSummaryVec(prometheus.SummaryOpts{
-		Name:      "beego",
+		Name:      "melon",
 		Subsystem: "http_request",
 		ConstLabels: map[string]string{
 			"server":  web.BConfig.ServerName,
@@ -75,7 +75,7 @@ func (builder *FilterChainBuilder) buildVec() *prometheus.SummaryVec {
 
 func registerBuildInfo() {
 	buildInfo := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "beego",
+		Name:      "melon",
 		Subsystem: "build_info",
 		Help:      "The building information",
 		ConstLabels: map[string]string{

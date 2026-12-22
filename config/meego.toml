@@ -1,7 +1,7 @@
 app_name = "meego"
 run_mode = "dev"
 router_case_sensitive = true
-server_name = "beegoServer:"
+server_name = "melonServer:"
 recover_panic = true
 
 copy_request_body = false
@@ -50,13 +50,13 @@ template_right = "}}"
 views_path = "views"
 comment_router_path = "controllers"
 enable_xsrf = false
-xsrf_key = "beegoxsrf"
+xsrf_key = "melonxsrf"
 xsrf_expire = 0
 
 [web.session]
 session_on = false
 session_provider = "memory"
-session_name = "beegosessionID"
+session_name = "melonsessionID"
 session_gc_max_lifetime = 3600
 session_provider_config = ""
 session_disable_http_only = false
@@ -64,7 +64,7 @@ session_cookie_life_time = 0
 session_auto_set_cookie = true
 session_domain = ""
 session_enable_sid_in_http_header = false
-session_name_in_http_header = "Beegosessionid"
+session_name_in_http_header = "Melonsessionid"
 session_enable_sid_in_url_query = false
 session_cookie_same_site = 1
 session_id_prefix = ""

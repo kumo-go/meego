@@ -22,7 +22,7 @@ import (
 	"github.com/kumo-go/melon/core/logs"
 )
 
-const mockCtxKey = "beego-httplib-mock"
+const mockCtxKey = "melon-httplib-mock"
 
 func init() {
 	InitMockSetting()

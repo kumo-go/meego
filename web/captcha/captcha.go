@@ -29,7 +29,7 @@
 // var cpt *captcha.Captcha
 //
 //	func init() {
-//		// use beego cache system store the captcha data
+//		// use melon cache system store the captcha data
 //		store := cache.NewMemoryCache()
 //		cpt = captcha.NewWithFilter("/captcha/", store)
 //	}
@@ -92,7 +92,7 @@ const (
 
 // Captcha struct
 type Captcha struct {
-	// beego cache store
+	// melon cache store
 	store Storage
 
 	// url prefix for captcha image
@@ -127,7 +127,7 @@ func (c *Captcha) genRandChars() []byte {
 	return utils.RandomCreateBytes(c.ChallengeNums, defaultChars...)
 }
 
-// Handler beego filter handler for serve captcha image
+// Handler melon filter handler for serve captcha image
 func (c *Captcha) Handler(ctx *context.Context) {
 	var chars []byte
 

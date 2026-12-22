@@ -151,7 +151,7 @@ func TestClient(t *testing.T) {
 
 func (c *ClientTestSuite) TestClientHandleCarrier() {
 	t := c.T()
-	v := "beego"
+	v := "melon"
 	client, err := NewClient("test", "http://localhost:8080/",
 		WithUserAgent(v))
 	require.NoError(t, err)

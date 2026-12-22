@@ -221,7 +221,7 @@ func (h *HttplibTestSuite) TestWithBasicAuth() {
 
 func (h *HttplibTestSuite) TestWithUserAgent() {
 	t := h.T()
-	v := "beego"
+	v := "melon"
 	str, err := Get("http://localhost:8080/headers").SetUserAgent(v).String()
 	require.NoError(t, err)
 	n := strings.Index(str, v)
@@ -230,8 +230,8 @@ func (h *HttplibTestSuite) TestWithUserAgent() {
 
 func (h *HttplibTestSuite) TestWithSetting() {
 	t := h.T()
-	v := "beego"
-	var setting BeegoHTTPSettings
+	v := "melon"
+	var setting MelonHTTPSettings
 	setting.EnableCookie = true
 	setting.UserAgent = v
 	setting.Transport = &http.Transport{
@@ -274,7 +274,7 @@ func (h *HttplibTestSuite) TestToJson() {
 
 func (h *HttplibTestSuite) TestToFile() {
 	t := h.T()
-	f := "beego_testfile"
+	f := "melon_testfile"
 	req := Get("http://localhost:8080/ip")
 	err := req.ToFile(f)
 	require.NoError(t, err)
@@ -287,7 +287,7 @@ func (h *HttplibTestSuite) TestToFile() {
 
 func (h *HttplibTestSuite) TestToFileDir() {
 	t := h.T()
-	f := "./files/beego_testfile"
+	f := "./files/melon_testfile"
 	req := Get("http://localhost:8080/ip")
 	err := req.ToFile(f)
 	require.NoError(t, err)
@@ -311,7 +311,7 @@ func (h *HttplibTestSuite) TestAddFilter() {
 	t := h.T()
 	req := Get("http://vip.kumose.cc")
 	req.AddFilters(func(next Filter) Filter {
-		return func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
+		return func(ctx context.Context, req *MelonHTTPRequest) (*http.Response, error) {
 			return next(ctx, req)
 		}
 	})
@@ -324,13 +324,13 @@ func (h *HttplibTestSuite) TestFilterChainOrder() {
 	t := h.T()
 	req := Get("http://vip.kumose.cc")
 	req.AddFilters(func(next Filter) Filter {
-		return func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
+		return func(ctx context.Context, req *MelonHTTPRequest) (*http.Response, error) {
 			return NewHttpResponseWithJsonBody("first"), nil
 		}
 	})
 
 	req.AddFilters(func(next Filter) Filter {
-		return func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
+		return func(ctx context.Context, req *MelonHTTPRequest) (*http.Response, error) {
 			return NewHttpResponseWithJsonBody("second"), nil
 		}
 	})
@@ -374,13 +374,13 @@ func (h *HttplibTestSuite) TestRetry() {
 	defaultSetting.Retries = 2
 	testCases := []struct {
 		name    string
-		req     func(t *testing.T) *BeegoHTTPRequest
+		req     func(t *testing.T) *MelonHTTPRequest
 		wantErr error
 	}{
 		{
 			name: "retry_failed",
-			req: func(t *testing.T) *BeegoHTTPRequest {
-				req := NewBeegoRequest("http://localhost:8080/retry", http.MethodPost)
+			req: func(t *testing.T) *MelonHTTPRequest {
+				req := NewMelonRequest("http://localhost:8080/retry", http.MethodPost)
 				req.Body("retry body")
 				return req
 			},
@@ -398,33 +398,33 @@ func (h *HttplibTestSuite) TestRetry() {
 	}
 }
 
-func TestNewBeegoRequest(t *testing.T) {
-	req := NewBeegoRequest("http://vip.kumose.cc", "GET")
+func TestNewMelonRequest(t *testing.T) {
+	req := NewMelonRequest("http://vip.kumose.cc", "GET")
 	assert.NotNil(t, req)
 	assert.Equal(t, "GET", req.req.Method)
 
 	// invalid case but still go request
-	req = NewBeegoRequest("httpa\ta://melon.vip", "GET")
+	req = NewMelonRequest("httpa\ta://melon.vip", "GET")
 	assert.NotNil(t, req)
 }
 
-func TestNewBeegoRequestWithCtx(t *testing.T) {
-	req := NewBeegoRequestWithCtx(context.Background(), "http://vip.kumose.cc", "GET")
+func TestNewMelonRequestWithCtx(t *testing.T) {
+	req := NewMelonRequestWithCtx(context.Background(), "http://vip.kumose.cc", "GET")
 	assert.NotNil(t, req)
 	assert.Equal(t, "GET", req.req.Method)
 
 	// bad url but still get request
-	req = NewBeegoRequestWithCtx(context.Background(), "httpa\ta://melon.vip", "GET")
+	req = NewMelonRequestWithCtx(context.Background(), "httpa\ta://melon.vip", "GET")
 	assert.NotNil(t, req)
 
 	// bad method but still get request
-	req = NewBeegoRequestWithCtx(context.Background(), "http://vip.kumose.cc", "G\tET")
+	req = NewMelonRequestWithCtx(context.Background(), "http://vip.kumose.cc", "G\tET")
 	assert.NotNil(t, req)
 	assert.NotNil(t, req.copyBody)
 }
 
-func TestBeegoHTTPRequestSetProtocolVersion(t *testing.T) {
-	req := NewBeegoRequest("http://vip.kumose.cc", "GET")
+func TestMelonHTTPRequestSetProtocolVersion(t *testing.T) {
+	req := NewMelonRequest("http://vip.kumose.cc", "GET")
 	assert.Equal(t, 1, req.req.ProtoMajor)
 	assert.Equal(t, 1, req.req.ProtoMinor)
 
@@ -440,21 +440,21 @@ func TestBeegoHTTPRequestSetProtocolVersion(t *testing.T) {
 	assert.Equal(t, 1, req.req.ProtoMinor)
 }
 
-func TestBeegoHTTPRequestHeader(t *testing.T) {
+func TestMelonHTTPRequestHeader(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	key, value := "test-header", "test-header-value"
 	req.Header(key, value)
 	assert.Equal(t, value, req.req.Header.Get(key))
 }
 
-func TestBeegoHTTPRequestSetHost(t *testing.T) {
+func TestMelonHTTPRequestSetHost(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	host := "test-hose"
 	req.SetHost(host)
 	assert.Equal(t, host, req.req.Host)
 }
 
-func TestBeegoHTTPRequestParam(t *testing.T) {
+func TestMelonHTTPRequestParam(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	key, value := "test-param", "test-param-value"
 	req.Param(key, value)
@@ -465,7 +465,7 @@ func TestBeegoHTTPRequestParam(t *testing.T) {
 	assert.Equal(t, value1, req.params[key][1])
 }
 
-func TestBeegoHTTPRequestBody(t *testing.T) {
+func TestMelonHTTPRequestBody(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	body := `hello, world`
 	req.Body([]byte(body))
@@ -487,7 +487,7 @@ type user struct {
 	Name string `xml:"name"`
 }
 
-func TestBeegoHTTPRequestXMLBody(t *testing.T) {
+func TestMelonHTTPRequestXMLBody(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	body := &user{
 		Name: "Tom",
@@ -498,7 +498,7 @@ func TestBeegoHTTPRequestXMLBody(t *testing.T) {
 	assert.NotNil(t, req.req.GetBody)
 }
 
-func TestBeegoHTTPRequestJSONMarshal(t *testing.T) {
+func TestMelonHTTPRequestJSONMarshal(t *testing.T) {
 	req := Post("http://vip.kumose.cc")
 	req.SetEscapeHTML(false)
 	body := map[string]interface{}{

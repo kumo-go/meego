@@ -34,7 +34,7 @@ var header = `{{define "header"}}
 var index = `<!DOCTYPE html>
 <html>
   <head>
-    <title>beego welcome template</title>
+    <title>melon welcome template</title>
   </head>
   <body>
 {{template "block"}}
@@ -79,11 +79,11 @@ func TestTemplate(t *testing.T) {
 	if err := AddViewPath(dir); err != nil {
 		t.Fatal(err)
 	}
-	beeTemplates := beeViewPathTemplates[dir]
-	if len(beeTemplates) != 3 {
-		t.Fatalf("should be 3 but got %v", len(beeTemplates))
+	elTemplates := melPathTemplates[dir]
+	if len(elTemplates) != 3 {
+		t.Fatalf("should be 3 but got %v", len(elTemplates))
 	}
-	if err := beeTemplates["index.tpl"].ExecuteTemplate(os.Stdout, "index.tpl", nil); err != nil {
+	if err := elTemplates["index.tpl"].ExecuteTemplate(os.Stdout, "index.tpl", nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range files {
@@ -104,7 +104,7 @@ var menu = `<div class="menu">
 var user = `<!DOCTYPE html>
 <html>
   <head>
-    <title>beego welcome template</title>
+    <title>melon welcome template</title>
   </head>
   <body>
 {{template "../public/menu.tpl"}}
@@ -144,8 +144,8 @@ func TestRelativeTemplate(t *testing.T) {
 	if err := BuildTemplate(dir, files[1]); err != nil {
 		t.Fatal(err)
 	}
-	beeTemplates := beeViewPathTemplates[dir]
-	if err := beeTemplates["easyui/rbac/user.tpl"].ExecuteTemplate(os.Stdout, "easyui/rbac/user.tpl", nil); err != nil {
+	elTemplates := melPathTemplates[dir]
+	if err := elTemplates["easyui/rbac/user.tpl"].ExecuteTemplate(os.Stdout, "easyui/rbac/user.tpl", nil); err != nil {
 		t.Fatal(err)
 	}
 	for _, name := range files {
@@ -257,13 +257,13 @@ func TestTemplateLayout(t *testing.T) {
 	if err := AddViewPath(dir); err != nil {
 		t.Fatal(err)
 	}
-	beeTemplates := beeViewPathTemplates[dir]
-	if len(beeTemplates) != 2 {
-		t.Fatalf("should be 2 but got %v", len(beeTemplates))
+	elTemplates := melPathTemplates[dir]
+	if len(elTemplates) != 2 {
+		t.Fatalf("should be 2 but got %v", len(elTemplates))
 	}
 	out := bytes.NewBufferString("")
 
-	if err := beeTemplates["add.tpl"].ExecuteTemplate(out, "add.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
+	if err := elTemplates["add.tpl"].ExecuteTemplate(out, "add.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
 		t.Fatal(err)
 	}
 	if out.String() != output {
@@ -313,15 +313,15 @@ func TestFsBinData(t *testing.T) {
 	if err := AddViewPath("views"); err != nil {
 		t.Fatal(err)
 	}
-	beeTemplates := beeViewPathTemplates[dir]
-	if len(beeTemplates) != 3 {
-		t.Fatalf("should be 3 but got %v", len(beeTemplates))
+	elTemplates := melPathTemplates[dir]
+	if len(elTemplates) != 3 {
+		t.Fatalf("should be 3 but got %v", len(elTemplates))
 	}
-	if err := beeTemplates["index.tpl"].ExecuteTemplate(os.Stdout, "index.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
+	if err := elTemplates["index.tpl"].ExecuteTemplate(os.Stdout, "index.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
 		t.Fatal(err)
 	}
 	out := bytes.NewBufferString("")
-	if err := beeTemplates["index.tpl"].ExecuteTemplate(out, "index.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
+	if err := elTemplates["index.tpl"].ExecuteTemplate(out, "index.tpl", map[string]string{"Title": "Hello", "SomeVar": "val"}); err != nil {
 		t.Fatal(err)
 	}
 

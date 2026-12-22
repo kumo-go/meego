@@ -49,7 +49,7 @@ func Run(params ...string) {
 	}
 }
 
-// RunWithMiddleWares Run beego application with middlewares.
+// RunWithMiddleWares Run melon application with middlewares.
 func RunWithMiddleWares(addr string, mws ...MiddleWare) {
 	BeeApp.Run(addr, mws...)
 }

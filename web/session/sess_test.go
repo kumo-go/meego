@@ -101,7 +101,7 @@ func TestParseConfig(t *testing.T) {
 		t.Fatal("parseconfig get gclifetime error")
 	}
 
-	cc := `{"cookieName":"gosessionid","enableSetCookie":false,"gclifetime":3600,"ProviderConfig":"{\"cookieName\":\"gosessionid\",\"securityKey\":\"beegocookiehashkey\"}"}`
+	cc := `{"cookieName":"gosessionid","enableSetCookie":false,"gclifetime":3600,"ProviderConfig":"{\"cookieName\":\"gosessionid\",\"securityKey\":\"meloncookiehashkey\"}"}`
 	cf2 := new(ManagerConfig)
 	cf2.EnableSetCookie = true
 	err = json.Unmarshal([]byte(cc), cf2)
@@ -125,7 +125,7 @@ func TestParseConfig(t *testing.T) {
 	if cconfig.CookieName != "gosessionid" {
 		t.Fatal("ProviderConfig get cookieName error")
 	}
-	if cconfig.SecurityKey != "beegocookiehashkey" {
+	if cconfig.SecurityKey != "meloncookiehashkey" {
 		t.Fatal("ProviderConfig get securityKey error")
 	}
 }

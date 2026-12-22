@@ -45,7 +45,7 @@ const (
 )
 
 const (
-	routerTypeBeego = iota
+	routerTypeMelon = iota
 	routerTypeRESTFul
 	routerTypeHandler
 )
@@ -280,7 +280,7 @@ func (p *ControllerRegister) addWithMethodParams(pattern string, c ControllerInt
 	reflectVal := reflect.ValueOf(c)
 	t := reflect.Indirect(reflectVal).Type()
 
-	route := p.createBeegoRouter(t, pattern)
+	route := p.createMelonRouter(t, pattern)
 	route.initialize = func() ControllerInterface {
 		vc := reflect.New(route.controllerType)
 		execController, ok := vc.Interface().(ControllerInterface)
@@ -506,23 +506,23 @@ func (p *ControllerRegister) AddRouterMethod(httpMethod, pattern string, f inter
 	httpMethod = p.getUpperMethodString(httpMethod)
 	ct, methodName := getReflectTypeAndMethod(f)
 
-	p.addBeegoTypeRouter(ct, methodName, httpMethod, pattern)
+	p.addMelonTypeRouter(ct, methodName, httpMethod, pattern)
 }
 
-// addBeegoTypeRouter add beego type router
-func (p *ControllerRegister) addBeegoTypeRouter(ct reflect.Type, ctMethod, httpMethod, pattern string) {
-	route := p.createBeegoRouter(ct, pattern)
+// addMelonTypeRouter add beego type router
+func (p *ControllerRegister) addMelonTypeRouter(ct reflect.Type, ctMethod, httpMethod, pattern string) {
+	route := p.createMelonRouter(ct, pattern)
 	methods := p.getHttpMethodMapMethod(httpMethod, ctMethod)
 	route.methods = methods
 
 	p.addRouterForMethod(route)
 }
 
-// createBeegoRouter create beego router base on reflect type and pattern
-func (p *ControllerRegister) createBeegoRouter(ct reflect.Type, pattern string) *ControllerInfo {
+// createMelonRouter create beego router base on reflect type and pattern
+func (p *ControllerRegister) createMelonRouter(ct reflect.Type, pattern string) *ControllerInfo {
 	route := &ControllerInfo{}
 	route.pattern = pattern
-	route.routerType = routerTypeBeego
+	route.routerType = routerTypeMelon
 	route.sessionOn = p.cfg.WebConfig.Session.SessionOn
 	route.controllerType = ct
 	return route
@@ -780,7 +780,7 @@ func (p *ControllerRegister) addAutoPrefixMethod(prefix, controllerName, methodN
 	patternFix := path.Join(prefix, strings.ToLower(controllerName), strings.ToLower(methodName))
 	patternFixInit := path.Join(prefix, controllerName, methodName)
 
-	route := p.createBeegoRouter(ctrl, pattern)
+	route := p.createMelonRouter(ctrl, pattern)
 	route.methods = map[string]string{"*": methodName}
 	for m := range HTTPMETHOD {
 
@@ -887,7 +887,7 @@ func (p *ControllerRegister) getURL(t *Tree, url, controllerName, methodName str
 	}
 	for _, l := range t.leaves {
 		if c, ok := l.runObject.(*ControllerInfo); ok {
-			if c.routerType == routerTypeBeego &&
+			if c.routerType == routerTypeMelon &&
 				strings.HasSuffix(path.Join(c.controllerType.PkgPath(), c.controllerType.Name()), `/`+controllerName) {
 				find := false
 				if HTTPMETHOD[strings.ToUpper(methodName)] {

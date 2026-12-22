@@ -74,7 +74,7 @@ func WithprintableContentTypes(types []string) BuilderOption {
 
 // FilterChain can print the request after FilterChain processing and response before processsing
 func (builder *FilterChainBuilder) FilterChain(next httplib.Filter) httplib.Filter {
-	return func(ctx context.Context, req *httplib.BeegoHTTPRequest) (*http.Response, error) {
+	return func(ctx context.Context, req *httplib.MelonHTTPRequest) (*http.Response, error) {
 		info := &logInfo{}
 		defer info.print(builder.log)
 		resp, err := next(ctx, req)

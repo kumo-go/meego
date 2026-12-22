@@ -32,7 +32,7 @@ var defaultCodeRegistry = &codeRegistry{
 }
 
 // DefineCode defining a new Code
-// Before defining a new code, please read Beego specification.
+// Before defining a new code, please read Melon specification.
 // desc could be markdown doc
 func DefineCode(code uint32, module string, name string, desc string) Code {
 	res := &codeDefinition{
