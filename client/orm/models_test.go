@@ -20,9 +20,11 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"testing"
 	"time"
 
 	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/meego/test/testutil"
 
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
@@ -539,10 +541,21 @@ var helpinfo = `need driver and source!
 
 	`
 
+func TestMain(m *testing.M) {
+	if !testutil.IntegrationEnabled() {
+		fmt.Println("orm tests skipped; set MEEGO_INTEGRATION=1 to enable")
+		os.Exit(0)
+	}
+	os.Exit(m.Run())
+}
+
 func init() {
 	// Debug, _ = StrTo(DBARGS.Debug).Bool()
 	Debug = true
 
+	if !testutil.IntegrationEnabled() {
+		return
+	}
 	if DBARGS.Driver == "" || DBARGS.Source == "" {
 		fmt.Println(helpinfo)
 		os.Exit(2)

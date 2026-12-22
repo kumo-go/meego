@@ -36,7 +36,6 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"encoding/xml"
-	"github.com/kumo-go/meego/core/utils"
 	"io"
 	"mime/multipart"
 	"net"
@@ -46,6 +45,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/kumo-go/meego/core/utils"
 
 	"gopkg.in/yaml.v3"
 
@@ -63,7 +64,7 @@ var doRequestFilter = func(ctx context.Context, req *BeegoHTTPRequest) (*http.Re
 // NewBeegoRequest returns *BeegoHttpRequest with specific method
 // TODO add error as return value
 // I think if we don't return error
-// users are hard to check whether we create Beego request successfully
+// users are hard to check whether we create Meego request successfully
 func NewBeegoRequest(rawurl, method string) *BeegoHTTPRequest {
 	return NewBeegoRequestWithCtx(context.Background(), rawurl, method)
 }
