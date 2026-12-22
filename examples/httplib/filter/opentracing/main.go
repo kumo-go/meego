@@ -26,7 +26,7 @@ func main() {
 	// opentracing2.SetGlobalTracer()
 
 	builder := opentracing.FilterChainBuilder{}
-	req := httplib.Get("http://beego.me/")
+	req := httplib.Get("http://dev.kumose.cc/")
 	// only work for this request, or using SetDefaultSetting to support all requests
 	req.AddFilters(builder.FilterChain)
 

@@ -26,13 +26,13 @@ func main() {
 	// be careful about the work directory
 
 	// Upload File
-	fileReq := httplib.Post("http://beego.me/")
+	fileReq := httplib.Post("http://dev.kumose.cc/")
 	fileReq.Param("username", "astaxie")
 	fileReq.Param("password", "123456")
 	fileReq.PostFile("uploadfile", "hello.txt")
 
 	// Bigfile
-	bigFileReq := httplib.Post("http://beego.me/")
+	bigFileReq := httplib.Post("http://dev.kumose.cc/")
 	bt, err := ioutil.ReadFile("hello.txt")
 	if err != nil {
 		logs.Error(err)

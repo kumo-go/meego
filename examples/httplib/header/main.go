@@ -20,7 +20,7 @@ import (
 )
 
 func main() {
-	req := httplib.Post("http://beego.me/")
+	req := httplib.Post("http://dev.kumose.cc/")
 	req.Header("Accept-Encoding", "gzip,deflate,sdch")
 	req.Header("Host", "beego.me")
 

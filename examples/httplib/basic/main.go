@@ -23,7 +23,7 @@ import (
 
 func main() {
 	// Get
-	req := httplib.Get("http://beego.me/")
+	req := httplib.Get("http://dev.kumose.cc/")
 	str, err := req.String()
 	if err != nil {
 		logs.Error(err)
@@ -32,12 +32,12 @@ func main() {
 	logs.Info(str)
 
 	// Post
-	req = httplib.Post("http://beego.me/")
+	req = httplib.Post("http://dev.kumose.cc/")
 	req.Param("username", "astaxie")
 	req.Param("password", "123456")
 
 	// Https
-	req = httplib.Get("http://beego.me/")
+	req = httplib.Get("http://dev.kumose.cc/")
 
 	// Set TLS
 	req.SetTLSClientConfig(&tls.Config{InsecureSkipVerify: true})

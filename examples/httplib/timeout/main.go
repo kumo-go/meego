@@ -23,7 +23,7 @@ import (
 
 func main() {
 	// use SetTimeout(connectTimeout, readWriteTimeout)
-	resp, err := httplib.Get("http://beego.me/").SetTimeout(100*time.Second, 30*time.Second).Response()
+	resp, err := httplib.Get("http://dev.kumose.cc/").SetTimeout(100*time.Second, 30*time.Second).Response()
 	if err != nil {
 		logs.Error(err)
 	}
