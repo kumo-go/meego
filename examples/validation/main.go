@@ -39,7 +39,7 @@ func main() {
 		}
 	})
 	valid := validation.Validation{}
-	u := user{Name: "Beego", Age: 2, Email: "dev@web.me"}
+	u := user{Name: "Melon", Age: 2, Email: "dev@web.me"}
 	b, err := valid.Valid(&u)
 	if err != nil {
 		// handle error
