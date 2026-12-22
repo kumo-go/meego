@@ -227,7 +227,7 @@ func (a *adminController) ListConf() {
 		tmpl.Execute(rw, data)
 
 	case "router":
-		content := BeeApp.PrintTree()
+		content := MelonApp().PrintTree()
 		content["Fields"] = []string{
 			"Router Pattern",
 			"Methods",
@@ -244,7 +244,7 @@ func (a *adminController) ListConf() {
 			},
 		}
 
-		filterTypeData := BeeApp.reportFilter()
+		filterTypeData := MelonApp().reportFilter()
 
 		filterTypes := make([]string, 0, len(filterTypeData))
 		for k := range filterTypeData {
@@ -289,5 +289,5 @@ func buildHealthCheckResponseList(healthCheckResults *[][]string) []map[string]i
 // PrintTree print all routers
 // Deprecated using BeeApp directly
 func PrintTree() M {
-	return BeeApp.PrintTree()
+	return MelonApp().PrintTree()
 }

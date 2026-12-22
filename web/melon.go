@@ -43,15 +43,15 @@ func AddAPPStartHook(hf ...hookfunc) {
 // melon.Run("127.0.0.1:8089")
 func Run(params ...string) {
 	if len(params) > 0 && params[0] != "" {
-		BeeApp.Run(params[0])
+		MelonApp().Run(params[0])
 	} else {
-		BeeApp.Run("")
+		MelonApp().Run("")
 	}
 }
 
 // RunWithMiddleWares Run melon application with middlewares.
 func RunWithMiddleWares(addr string, mws ...MiddleWare) {
-	BeeApp.Run(addr, mws...)
+	MelonApp().Run(addr, mws...)
 }
 
 var initHttpOnce sync.Once
@@ -84,7 +84,7 @@ func StartupModules() {
 	if !configurationLoaded() {
 		panic("configuration has not been loaded")
 	}
-	startModules(defaultRegistry, BeeApp)
+	startModules(defaultRegistry, MelonApp())
 }
 
 // startModules initializes modules in dependency order, then mounts their routes.

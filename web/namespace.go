@@ -289,14 +289,14 @@ func (n *Namespace) Namespace(ns ...*Namespace) *Namespace {
 func AddNamespace(nl ...*Namespace) {
 	for _, n := range nl {
 		for k, v := range n.handlers.routers {
-			if _, ok := BeeApp.Handlers.routers[k]; ok {
+			if _, ok := MelonApp().Handlers.routers[k]; ok {
 				addPrefix(v, n.prefix)
-				BeeApp.Handlers.routers[k].AddTree(n.prefix, v)
+				MelonApp().Handlers.routers[k].AddTree(n.prefix, v)
 			} else {
 				t := NewTree()
 				t.AddTree(n.prefix, v)
 				addPrefix(t, n.prefix)
-				BeeApp.Handlers.routers[k] = t
+				MelonApp().Handlers.routers[k] = t
 			}
 		}
 		if n.handlers.enableFilter {
@@ -305,7 +305,7 @@ func AddNamespace(nl ...*Namespace) {
 					t := NewTree()
 					t.AddTree(n.prefix, mr.tree)
 					mr.tree = t
-					BeeApp.Handlers.insertFilterRouter(pos, mr)
+					MelonApp().Handlers.insertFilterRouter(pos, mr)
 				}
 			}
 		}

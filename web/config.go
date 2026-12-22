@@ -71,6 +71,26 @@ func init() {
 	}
 }
 
+func InitializeBackground() {
+	BConfig = newBConfig()
+	var err error
+	if AppPath, err = filepath.Abs(filepath.Dir(os.Args[0])); err != nil {
+		panic(err)
+	}
+	WorkPath, err = os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+	filename := "app.toml"
+	if os.Getenv("MELON_RUNMODE") != "" {
+		filename = os.Getenv("MELON_RUNMODE") + ".app.toml"
+	}
+	appConfigPath = filepath.Join(WorkPath, "toml", filename)
+	if err = parseConfig(appConfigPath); err != nil {
+		panic(err)
+	}
+}
+
 func defaultRecoverPanic(ctx *context.Context, cfg *conf.Config) {
 	if err := recover(); err != nil {
 		if err == ErrAbort {

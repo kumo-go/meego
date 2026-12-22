@@ -179,7 +179,7 @@ type ControllerRegister struct {
 // Usually you should not use this method
 // please use NewControllerRegisterWithCfg
 func NewControllerRegister() *ControllerRegister {
-	return NewControllerRegisterWithCfg(BeeApp.Cfg)
+	return NewControllerRegisterWithCfg(MelonApp().Cfg)
 }
 
 func NewControllerRegisterWithCfg(cfg *conf.Config) *ControllerRegister {
@@ -1388,5 +1388,5 @@ func toURL(params map[string]string) string {
 
 // LogAccess logging info HTTP Access
 func LogAccess(ctx *beecontext.Context, startTime *time.Time, statusCode int) {
-	BeeApp.LogAccess(ctx, startTime, statusCode)
+	MelonApp().LogAccess(ctx, startTime, statusCode)
 }

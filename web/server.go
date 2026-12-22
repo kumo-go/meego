@@ -25,6 +25,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"sync"
 	"text/template"
 	"time"
 
@@ -40,11 +41,18 @@ import (
 // BeeApp is an application instance
 // If you are using single server, you could use this
 // But if you need multiple servers, do not use this
-var BeeApp *HttpServer
+var (
+	melonApp     *HttpServer
+	melonAppOnce sync.Once
+)
 
-func init() {
-	// create beego application
-	BeeApp = NewHttpSever()
+// BeeApp returns the default application instance,
+// created lazily via sync.Once on the first call.
+func MelonApp() *HttpServer {
+	melonAppOnce.Do(func() {
+		melonApp = NewHttpSever()
+	})
+	return melonApp
 }
 
 // HttpServer defines beego application with a new PatternServeMux.
@@ -311,10 +319,10 @@ func Router(rootpath string, c ControllerInterface, mappingMethods ...string) *H
 }
 
 func RouterWithOpts(rootpath string, c ControllerInterface, opts ...ControllerOption) *HttpServer {
-	return BeeApp.RouterWithOpts(rootpath, c, opts...)
+	return MelonApp().RouterWithOpts(rootpath, c, opts...)
 }
 
-// Router adds a patterned controller handler to BeeApp.
+// Router adds a patterned controller handler to MelonApp().
 // it's an alias method of HttpServer.Router.
 // usage:
 //
@@ -342,7 +350,7 @@ func (app *HttpServer) RouterWithOpts(rootPath string, c ControllerInterface, op
 
 // UnregisterFixedRoute see HttpServer.UnregisterFixedRoute
 func UnregisterFixedRoute(fixedRoute string, method string) *HttpServer {
-	return BeeApp.UnregisterFixedRoute(fixedRoute, method)
+	return MelonApp().UnregisterFixedRoute(fixedRoute, method)
 }
 
 // UnregisterFixedRoute unregisters the route with the specified fixedRoute. It is particularly useful
@@ -426,7 +434,7 @@ func findAndRemoveSingleTree(entryPointTree *Tree) {
 
 // Include see HttpServer.Include
 func Include(cList ...ControllerInterface) *HttpServer {
-	return BeeApp.Include(cList...)
+	return MelonApp().Include(cList...)
 }
 
 // Include will generate router file in the router/xxx.go from the controller's comments
@@ -466,10 +474,10 @@ func (app *HttpServer) Include(cList ...ControllerInterface) *HttpServer {
 
 // RESTRouter see HttpServer.RESTRouter
 func RESTRouter(rootpath string, c ControllerInterface) *HttpServer {
-	return BeeApp.RESTRouter(rootpath, c)
+	return MelonApp().RESTRouter(rootpath, c)
 }
 
-// RESTRouter adds a restful controller handler to BeeApp.
+// RESTRouter adds a restful controller handler to MelonApp().
 // its' controller implements melon.ControllerInterface and
 // defines a param "pattern/:objectId" to visit each resource.
 func (app *HttpServer) RESTRouter(rootpath string, c ControllerInterface) *HttpServer {
@@ -480,10 +488,10 @@ func (app *HttpServer) RESTRouter(rootpath string, c ControllerInterface) *HttpS
 
 // AutoRouter see HttpServer.AutoRouter
 func AutoRouter(c ControllerInterface) *HttpServer {
-	return BeeApp.AutoRouter(c)
+	return MelonApp().AutoRouter(c)
 }
 
-// AutoRouter adds defined controller handler to BeeApp.
+// AutoRouter adds defined controller handler to MelonApp().
 // it's same to HttpServer.AutoRouter.
 // if melon.AddAuto(&MainController{}) and MainController has methods List and Page,
 // visit the url /main/list to exec List function or /main/page to exec Page function.
@@ -494,7 +502,7 @@ func (app *HttpServer) AutoRouter(c ControllerInterface) *HttpServer {
 
 // AutoPrefix see HttpServer.AutoPrefix
 func AutoPrefix(prefix string, c ControllerInterface) *HttpServer {
-	return BeeApp.AutoPrefix(prefix, c)
+	return MelonApp().AutoPrefix(prefix, c)
 }
 
 // AutoPrefix adds controller handler to BeeApp with prefix.
@@ -508,7 +516,7 @@ func (app *HttpServer) AutoPrefix(prefix string, c ControllerInterface) *HttpSer
 
 // CtrlGet see HttpServer.CtrlGet
 func CtrlGet(rootpath string, f interface{}) {
-	BeeApp.CtrlGet(rootpath, f)
+	MelonApp().CtrlGet(rootpath, f)
 }
 
 // CtrlGet used to register router for CtrlGet method
@@ -529,7 +537,7 @@ func (app *HttpServer) CtrlGet(rootpath string, f interface{}) *HttpServer {
 
 // CtrlPost see HttpServer.CtrlGet
 func CtrlPost(rootpath string, f interface{}) {
-	BeeApp.CtrlPost(rootpath, f)
+	MelonApp().CtrlPost(rootpath, f)
 }
 
 // CtrlPost used to register router for CtrlPost method
@@ -550,7 +558,7 @@ func (app *HttpServer) CtrlPost(rootpath string, f interface{}) *HttpServer {
 
 // CtrlHead see HttpServer.CtrlHead
 func CtrlHead(rootpath string, f interface{}) {
-	BeeApp.CtrlHead(rootpath, f)
+	MelonApp().CtrlHead(rootpath, f)
 }
 
 // CtrlHead used to register router for CtrlHead method
@@ -571,7 +579,7 @@ func (app *HttpServer) CtrlHead(rootpath string, f interface{}) *HttpServer {
 
 // CtrlPut see HttpServer.CtrlPut
 func CtrlPut(rootpath string, f interface{}) {
-	BeeApp.CtrlPut(rootpath, f)
+	MelonApp().CtrlPut(rootpath, f)
 }
 
 // CtrlPut used to register router for CtrlPut method
@@ -592,7 +600,7 @@ func (app *HttpServer) CtrlPut(rootpath string, f interface{}) *HttpServer {
 
 // CtrlPatch see HttpServer.CtrlPatch
 func CtrlPatch(rootpath string, f interface{}) {
-	BeeApp.CtrlPatch(rootpath, f)
+	MelonApp().CtrlPatch(rootpath, f)
 }
 
 // CtrlPatch used to register router for CtrlPatch method
@@ -613,7 +621,7 @@ func (app *HttpServer) CtrlPatch(rootpath string, f interface{}) *HttpServer {
 
 // CtrlDelete see HttpServer.CtrlDelete
 func CtrlDelete(rootpath string, f interface{}) {
-	BeeApp.CtrlDelete(rootpath, f)
+	MelonApp().CtrlDelete(rootpath, f)
 }
 
 // CtrlDelete used to register router for CtrlDelete method
@@ -634,7 +642,7 @@ func (app *HttpServer) CtrlDelete(rootpath string, f interface{}) *HttpServer {
 
 // CtrlOptions see HttpServer.CtrlOptions
 func CtrlOptions(rootpath string, f interface{}) {
-	BeeApp.CtrlOptions(rootpath, f)
+	MelonApp().CtrlOptions(rootpath, f)
 }
 
 // CtrlOptions used to register router for CtrlOptions method
@@ -655,7 +663,7 @@ func (app *HttpServer) CtrlOptions(rootpath string, f interface{}) *HttpServer {
 
 // CtrlAny see HttpServer.CtrlAny
 func CtrlAny(rootpath string, f interface{}) {
-	BeeApp.CtrlAny(rootpath, f)
+	MelonApp().CtrlAny(rootpath, f)
 }
 
 // CtrlAny used to register router for CtrlAny method
@@ -676,7 +684,7 @@ func (app *HttpServer) CtrlAny(rootpath string, f interface{}) *HttpServer {
 
 // Get see HttpServer.Get
 func Get(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Get(rootpath, f)
+	return MelonApp().Get(rootpath, f)
 }
 
 // Get used to register router for Get method
@@ -692,7 +700,7 @@ func (app *HttpServer) Get(rootpath string, f HandleFunc) *HttpServer {
 
 // Post see HttpServer.Post
 func Post(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Post(rootpath, f)
+	return MelonApp().Post(rootpath, f)
 }
 
 // Post used to register router for Post method
@@ -708,7 +716,7 @@ func (app *HttpServer) Post(rootpath string, f HandleFunc) *HttpServer {
 
 // Delete see HttpServer.Delete
 func Delete(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Delete(rootpath, f)
+	return MelonApp().Delete(rootpath, f)
 }
 
 // Delete used to register router for Delete method
@@ -724,7 +732,7 @@ func (app *HttpServer) Delete(rootpath string, f HandleFunc) *HttpServer {
 
 // Put see HttpServer.Put
 func Put(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Put(rootpath, f)
+	return MelonApp().Put(rootpath, f)
 }
 
 // Put used to register router for Put method
@@ -740,7 +748,7 @@ func (app *HttpServer) Put(rootpath string, f HandleFunc) *HttpServer {
 
 // Head see HttpServer.Head
 func Head(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Head(rootpath, f)
+	return MelonApp().Head(rootpath, f)
 }
 
 // Head used to register router for Head method
@@ -756,8 +764,8 @@ func (app *HttpServer) Head(rootpath string, f HandleFunc) *HttpServer {
 
 // Options see HttpServer.Options
 func Options(rootpath string, f HandleFunc) *HttpServer {
-	BeeApp.Handlers.Options(rootpath, f)
-	return BeeApp
+	MelonApp().Handlers.Options(rootpath, f)
+	return MelonApp()
 }
 
 // Options used to register router for Options method
@@ -773,7 +781,7 @@ func (app *HttpServer) Options(rootpath string, f HandleFunc) *HttpServer {
 
 // Patch see HttpServer.Patch
 func Patch(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Patch(rootpath, f)
+	return MelonApp().Patch(rootpath, f)
 }
 
 // Patch used to register router for Patch method
@@ -789,7 +797,7 @@ func (app *HttpServer) Patch(rootpath string, f HandleFunc) *HttpServer {
 
 // Any see HttpServer.Any
 func Any(rootpath string, f HandleFunc) *HttpServer {
-	return BeeApp.Any(rootpath, f)
+	return MelonApp().Any(rootpath, f)
 }
 
 // Any used to register router for all methods
@@ -805,7 +813,7 @@ func (app *HttpServer) Any(rootpath string, f HandleFunc) *HttpServer {
 
 // Handler see HttpServer.Handler
 func Handler(rootpath string, h http.Handler, options ...interface{}) *HttpServer {
-	return BeeApp.Handler(rootpath, h, options...)
+	return MelonApp().Handler(rootpath, h, options...)
 }
 
 // Handler used to register a Handler router
@@ -821,7 +829,7 @@ func (app *HttpServer) Handler(rootpath string, h http.Handler, options ...inter
 
 // InsertFilter see HttpServer.InsertFilter
 func InsertFilter(pattern string, pos int, filter FilterFunc, opts ...FilterOpt) *HttpServer {
-	return BeeApp.InsertFilter(pattern, pos, filter, opts...)
+	return MelonApp().InsertFilter(pattern, pos, filter, opts...)
 }
 
 // InsertFilter adds a FilterFunc with pattern condition and action constant.
@@ -835,7 +843,7 @@ func (app *HttpServer) InsertFilter(pattern string, pos int, filter FilterFunc, 
 
 // InsertFilterChain see HttpServer.InsertFilterChain
 func InsertFilterChain(pattern string, filterChain FilterChain, opts ...FilterOpt) *HttpServer {
-	return BeeApp.InsertFilterChain(pattern, filterChain, opts...)
+	return MelonApp().InsertFilterChain(pattern, filterChain, opts...)
 }
 
 // InsertFilterChain adds a FilterFunc built by filterChain.

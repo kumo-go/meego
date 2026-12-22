@@ -367,7 +367,7 @@ func SetTemplateFSFunc(fnt templateFSFunc) {
 // SetViewsPath sets view directory path in melon application.
 func SetViewsPath(path string) *HttpServer {
 	BConfig.WebConfig.ViewsPath = path
-	return BeeApp
+	return MelonApp()
 }
 
 // SetStaticPath sets static directory path and proper url pattern in melon application.
@@ -380,7 +380,7 @@ func SetStaticPath(url string, path string) *HttpServer {
 		url = strings.TrimRight(url, "/")
 	}
 	BConfig.WebConfig.StaticDir[url] = path
-	return BeeApp
+	return MelonApp()
 }
 
 // DelStaticPath removes the static folder setting in this url pattern in melon application.
@@ -392,12 +392,12 @@ func DelStaticPath(url string) *HttpServer {
 		url = strings.TrimRight(url, "/")
 	}
 	delete(BConfig.WebConfig.StaticDir, url)
-	return BeeApp
+	return MelonApp()
 }
 
 // AddTemplateEngine add a new templatePreProcessor which support extension
 func AddTemplateEngine(extension string, fn templatePreProcessor) *HttpServer {
 	AddTemplateExt(extension)
 	melTemplateEngines[extension] = fn
-	return BeeApp
+	return MelonApp()
 }

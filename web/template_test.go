@@ -287,7 +287,7 @@ func (d TestingFileSystem) Open(name string) (http.File, error) {
 var outputBinData = `<!DOCTYPE html>
 <html>
   <head>
-    <title>beego welcome template</title>
+    <title>melon welcome template</title>
   </head>
   <body>
 
