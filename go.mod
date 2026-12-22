@@ -19,7 +19,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/grpc-ecosystem/go-grpc-prometheus v1.2.0
 	github.com/hashicorp/golang-lru v1.0.2
-	github.com/kumo-go/kconfig v0.8.10
+	github.com/kumo-go/kconfig v0.9.0
 	github.com/ledisdb/ledisdb v0.0.0-20200510135210-d35789ec47e6
 	github.com/lib/pq v1.10.9
 	github.com/mattn/go-sqlite3 v1.14.28
