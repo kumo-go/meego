@@ -20,9 +20,9 @@
 //
 // import (
 //
-//	"github.com/kumo-go/meego"
-//	"github.com/kumo-go/meego/client/cache"
-//	"github.com/kumo-go/meego/web/captcha"
+//	"github.com/kumo-go/melon"
+//	"github.com/kumo-go/melon/client/cache"
+//	"github.com/kumo-go/melon/web/captcha"
 //
 // )
 //
@@ -72,10 +72,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/context"
 )
 
 var defaultChars = []byte{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}

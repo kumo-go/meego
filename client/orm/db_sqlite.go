@@ -22,9 +22,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 
-	"github.com/kumo-go/meego/client/orm/hints"
+	"github.com/kumo-go/melon/client/orm/hints"
 )
 
 // sqlite operators.

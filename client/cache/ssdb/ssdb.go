@@ -10,8 +10,8 @@ import (
 
 	"github.com/ssdb/gossdb/ssdb"
 
-	"github.com/kumo-go/meego/client/cache"
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/client/cache"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // Cache SSDB adapter

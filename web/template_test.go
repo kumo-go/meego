@@ -24,7 +24,7 @@ import (
 	assetfs "github.com/elazarl/go-bindata-assetfs"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/test"
+	"github.com/kumo-go/melon/test"
 )
 
 var header = `{{define "header"}}

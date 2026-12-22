@@ -15,8 +15,8 @@
 package pagination
 
 import (
-	"github.com/kumo-go/meego/core/utils/pagination"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/core/utils/pagination"
+	"github.com/kumo-go/melon/web/context"
 )
 
 // SetPaginator Instantiates a Paginator and assigns it to context.Input.Data("paginator").

@@ -23,9 +23,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/kumo-go/meego"
-	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon"
+	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/web/context"
 )
 
 const (

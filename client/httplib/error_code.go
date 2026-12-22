@@ -15,7 +15,7 @@
 package httplib
 
 import (
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 var InvalidUrl = berror.DefineCode(4001001, moduleName, "InvalidUrl", `

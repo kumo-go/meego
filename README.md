@@ -1,4 +1,4 @@
-# Beego [![Test](https://github.com/beego/beego/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/meego.svg)](https://pkg.go.dev/github.com/kumo-go/meego)
+# Beego [![Test](https://github.com/beego/beego/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/melon.svg)](https://pkg.go.dev/github.com/kumo-go/melon)
 
 Beego is used for rapid development of enterprise application in Go, including RESTful APIs, web apps and backend services.
 
@@ -26,14 +26,14 @@ It is inspired by Tornado, Sinatra and Flask. beego has some Go-specific feature
 
 #### Download and install
 
-    go get github.com/kumo-go/meego@latest
+    go get github.com/kumo-go/melon@latest
 
 #### Create file `hello.go`
 
 ```go
 package main
 
-import "github.com/kumo-go/meego/web"
+import "github.com/kumo-go/melon/web"
 
 func main() {
 	web.Run()

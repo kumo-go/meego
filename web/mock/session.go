@@ -20,8 +20,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/session"
 )
 
 // NewSessionProvider create new SessionProvider

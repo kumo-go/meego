@@ -27,10 +27,10 @@ import (
 	"time"
 
 	lru "github.com/hashicorp/golang-lru"
-	conf "github.com/kumo-go/meego/config"
+	conf "github.com/kumo-go/melon/config"
 
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/web/context"
 )
 
 var errNotStaticRequest = errors.New("request not a static file request")

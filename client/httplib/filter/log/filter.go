@@ -20,8 +20,8 @@ import (
 	"net/http"
 	"net/http/httputil"
 
-	"github.com/kumo-go/meego/client/httplib"
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/client/httplib"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // FilterChainBuilder can build a log filter

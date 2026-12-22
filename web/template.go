@@ -26,9 +26,9 @@ import (
 	"strings"
 	"sync"
 
-	conf "github.com/kumo-go/meego/config"
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
+	conf "github.com/kumo-go/melon/config"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 var (

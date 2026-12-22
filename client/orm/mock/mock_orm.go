@@ -21,7 +21,7 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 func init() {

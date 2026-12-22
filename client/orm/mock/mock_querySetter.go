@@ -17,8 +17,8 @@ package mock
 import (
 	"context"
 
-	"github.com/kumo-go/meego/client/orm"
-	"github.com/kumo-go/meego/client/orm/clauses/order_clause"
+	"github.com/kumo-go/melon/client/orm"
+	"github.com/kumo-go/melon/client/orm/clauses/order_clause"
 )
 
 // DoNothingQuerySetter do nothing

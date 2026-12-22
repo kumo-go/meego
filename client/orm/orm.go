@@ -19,7 +19,7 @@
 //
 //	import (
 //		"fmt"
-//		"github.com/kumo-go/meego/client/orm"
+//		"github.com/kumo-go/melon/client/orm"
 //		_ "github.com/go-sql-driver/mysql" // import your used driver
 //	)
 //
@@ -57,14 +57,14 @@ import (
 	"os"
 	"reflect"
 
-	iutils "github.com/kumo-go/meego/client/orm/internal/utils"
+	iutils "github.com/kumo-go/melon/client/orm/internal/utils"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 
-	"github.com/kumo-go/meego/client/orm/clauses/order_clause"
-	"github.com/kumo-go/meego/client/orm/hints"
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/client/orm/clauses/order_clause"
+	"github.com/kumo-go/melon/client/orm/hints"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 // DebugQueries define the debug

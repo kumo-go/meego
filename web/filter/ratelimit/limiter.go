@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/context"
 )
 
 // limiterOption is constructor option

@@ -19,9 +19,9 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/kumo-go/meego/client/orm"
-	"github.com/kumo-go/meego/core/bean"
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/client/orm"
+	"github.com/kumo-go/melon/core/bean"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // DefaultValueFilterChainBuilder only works for InsertXXX method,

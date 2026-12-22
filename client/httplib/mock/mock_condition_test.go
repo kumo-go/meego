@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/client/httplib"
+	"github.com/kumo-go/melon/client/httplib"
 )
 
 func TestSimpleConditionMatchPath(t *testing.T) {

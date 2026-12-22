@@ -26,7 +26,7 @@ import (
 	"github.com/bits-and-blooms/bloom/v3"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 type MockDB struct {

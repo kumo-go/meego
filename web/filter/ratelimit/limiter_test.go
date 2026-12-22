@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kumo-go/meego/config"
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/config"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/context"
 )
 
 func testRequest(t *testing.T, handler *web.ControllerRegister, requestIP, method, path string, code int) {

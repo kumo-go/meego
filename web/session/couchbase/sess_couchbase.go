@@ -21,8 +21,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/web/session/couchbase"
-//	"github.com/kumo-go/meego/web/session"
+//	_ "github.com/kumo-go/melon/web/session/couchbase"
+//	"github.com/kumo-go/melon/web/session"
 //
 // )
 //
@@ -41,7 +41,7 @@ import (
 
 	couchbase "github.com/couchbase/go-couchbase"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var couchbpder = &Provider{}

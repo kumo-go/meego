@@ -26,7 +26,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 var (

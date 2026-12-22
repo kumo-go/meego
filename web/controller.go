@@ -30,12 +30,12 @@ import (
 	"strings"
 	"sync"
 
-	conf "github.com/kumo-go/meego/config"
+	conf "github.com/kumo-go/melon/config"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/context/param"
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/context/param"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var (

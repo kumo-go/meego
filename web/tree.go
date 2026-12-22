@@ -19,8 +19,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/web/context"
 )
 
 var allowSuffixExt = []string{".json", ".xml", ".html"}

@@ -8,7 +8,7 @@ In your beego.Controller:
 
 	package controllers
 
-	import "github.com/kumo-go/meego/core/utils/pagination"
+	import "github.com/kumo-go/melon/core/utils/pagination"
 
 	type PostsController struct {
 	  beego.Controller

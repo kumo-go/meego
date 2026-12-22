@@ -15,7 +15,7 @@
 package testing
 
 import (
-	"github.com/kumo-go/meego/client/httplib"
+	"github.com/kumo-go/melon/client/httplib"
 )
 
 var (

@@ -23,7 +23,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/test/testutil"
+	"github.com/kumo-go/melon/test/testutil"
 )
 
 // ConnTCPListener takes a TCP listener and accepts n TCP connections

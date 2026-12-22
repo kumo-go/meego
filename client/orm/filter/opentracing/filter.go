@@ -20,7 +20,7 @@ import (
 
 	"github.com/opentracing/opentracing-go"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 // FilterChainBuilder provides an extension point

@@ -3,7 +3,7 @@ package cache
 import (
 	"math"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 var (

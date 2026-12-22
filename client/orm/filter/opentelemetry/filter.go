@@ -22,7 +22,7 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	otelTrace "go.opentelemetry.io/otel/trace"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 type (

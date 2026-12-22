@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/kumo-go/meego/client/orm/clauses"
+	"github.com/kumo-go/melon/client/orm/clauses"
 )
 
 // ExprSep define the expression separation

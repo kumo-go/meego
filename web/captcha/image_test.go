@@ -17,7 +17,7 @@ package captcha
 import (
 	"testing"
 
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 type byteCounter struct {

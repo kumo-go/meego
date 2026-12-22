@@ -17,7 +17,7 @@ package web
 import (
 	"strings"
 
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/web/context"
 )
 
 // PolicyFunc defines a policy function which is invoked before the controller handler is executed.

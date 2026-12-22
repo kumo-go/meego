@@ -18,8 +18,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/kumo-go/meego/client/httplib"
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/client/httplib"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 const mockCtxKey = "beego-httplib-mock"

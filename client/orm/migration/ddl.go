@@ -17,7 +17,7 @@ package migration
 import (
 	"fmt"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // Index struct defines the structure of Index Columns

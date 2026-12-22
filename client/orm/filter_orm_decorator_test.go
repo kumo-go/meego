@@ -23,7 +23,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 func TestFilterOrmDecoratorRead(t *testing.T) {

@@ -21,9 +21,9 @@ import (
 
 	"github.com/casbin/casbin"
 
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/filter/auth"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/filter/auth"
 )
 
 func testRequest(t *testing.T, handler *web.ControllerRegister, user string, path string, method string, code int) {

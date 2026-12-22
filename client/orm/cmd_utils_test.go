@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 )
 
 func Test_getColumnTyp(t *testing.T) {

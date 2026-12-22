@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kumo-go/meego/test/testutil"
+	"github.com/kumo-go/melon/test/testutil"
 )
 
 func TestSmtp(t *testing.T) {

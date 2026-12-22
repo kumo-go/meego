@@ -17,7 +17,7 @@ package mock
 import (
 	"database/sql"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 type DoNothingRawSetter struct{}

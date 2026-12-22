@@ -20,7 +20,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 )
 
 // mysql operators.

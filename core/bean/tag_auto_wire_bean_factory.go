@@ -20,7 +20,7 @@ import (
 	"reflect"
 	"strconv"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 const DefaultValueTagKey = "default"

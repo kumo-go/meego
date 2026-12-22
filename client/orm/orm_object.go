@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 )
 
 // an insert queryer struct

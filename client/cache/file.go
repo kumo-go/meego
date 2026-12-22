@@ -29,7 +29,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // FileCacheItem is basic unit of file cache adapter which

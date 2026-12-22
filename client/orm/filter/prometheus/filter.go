@@ -23,7 +23,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 // FilterChainBuilder is an extension point,

@@ -21,8 +21,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/web/session/redis_cluster"
-//	"github.com/kumo-go/meego/web/session"
+//	_ "github.com/kumo-go/melon/web/session/redis_cluster"
+//	"github.com/kumo-go/melon/web/session"
 //
 // )
 //
@@ -43,7 +43,7 @@ import (
 
 	rediss "github.com/redis/go-redis/v9"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var redispder = &Provider{}

@@ -18,7 +18,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // readThroughCache is a decorator

@@ -6,7 +6,7 @@ and `database/sql/driver`.
 
 ## How to install?
 
-	go get github.com/kumo-go/meego/web/session
+	go get github.com/kumo-go/melon/web/session
 
 ## What providers are supported?
 
@@ -17,7 +17,7 @@ As of now this session manager support memory, file, Redis and MySQL.
 First you must import it
 
 	import (
-		"github.com/kumo-go/meego/web/session"
+		"github.com/kumo-go/melon/web/session"
 	)
 
 Then in you web app init the global session manager

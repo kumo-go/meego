@@ -12,7 +12,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 func TestRedis(t *testing.T) {

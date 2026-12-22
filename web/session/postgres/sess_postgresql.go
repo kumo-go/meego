@@ -37,8 +37,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/web/session/postgresql"
-//	"github.com/kumo-go/meego/web/session"
+//	_ "github.com/kumo-go/melon/web/session/postgresql"
+//	"github.com/kumo-go/melon/web/session"
 //
 // )
 //
@@ -57,7 +57,7 @@ import (
 
 	_ "github.com/lib/pq"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var postgresqlpder = &Provider{}

@@ -21,8 +21,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/web/session/memcache"
-//	"github.com/kumo-go/meego/web/session"
+//	_ "github.com/kumo-go/melon/web/session/memcache"
+//	"github.com/kumo-go/melon/web/session"
 //
 // )
 //
@@ -40,7 +40,7 @@ import (
 
 	"github.com/bradfitz/gomemcache/memcache"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var (

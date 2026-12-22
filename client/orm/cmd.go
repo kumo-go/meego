@@ -21,9 +21,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/kumo-go/meego/client/orm/internal/utils"
+	"github.com/kumo-go/melon/client/orm/internal/utils"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 )
 
 type commander interface {

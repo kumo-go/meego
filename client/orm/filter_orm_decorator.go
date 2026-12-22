@@ -20,12 +20,12 @@ import (
 	"reflect"
 	"time"
 
-	utils2 "github.com/kumo-go/meego/client/orm/internal/utils"
+	utils2 "github.com/kumo-go/melon/client/orm/internal/utils"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 const (

@@ -22,7 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // DefaultEvery sets a timer for how often to recycle the expired cache items in memory (in seconds)

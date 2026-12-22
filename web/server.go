@@ -28,13 +28,13 @@ import (
 	"text/template"
 	"time"
 
-	conf "github.com/kumo-go/meego/config"
+	conf "github.com/kumo-go/melon/config"
 	"golang.org/x/crypto/acme/autocert"
 
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
-	beecontext "github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/grace"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
+	beecontext "github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/grace"
 )
 
 // BeeApp is an application instance

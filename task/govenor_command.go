@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"html/template"
 
-	"github.com/kumo-go/meego/core/admin"
+	"github.com/kumo-go/melon/core/admin"
 )
 
 type listTaskCommand struct{}

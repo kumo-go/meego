@@ -17,7 +17,7 @@ package config
 import (
 	"net/http"
 
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/web/context"
 )
 
 // Config is the main application configuration.

@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"strings"
 
-	imodels "github.com/kumo-go/meego/client/orm/internal/models"
+	imodels "github.com/kumo-go/melon/client/orm/internal/models"
 )
 
 // getDbDropSQL Get database scheme drop sql queries

@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"path/filepath"
 
-	conf "github.com/kumo-go/meego/config"
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/session"
+	conf "github.com/kumo-go/melon/config"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/session"
 )
 
 // register MIME type with content type

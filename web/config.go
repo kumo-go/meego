@@ -23,11 +23,11 @@ import (
 
 	"github.com/kumo-go/kconfig"
 	"github.com/kumo-go/kconfig/identity"
-	conf "github.com/kumo-go/meego/config"
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/session"
+	conf "github.com/kumo-go/melon/config"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var (

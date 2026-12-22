@@ -17,7 +17,7 @@ package mock
 import (
 	"context"
 
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 )
 
 var stub = newOrmStub()

@@ -25,8 +25,8 @@ import (
 	"github.com/gomodule/redigo/redis"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/client/cache"
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/client/cache"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 func TestRedisCache(t *testing.T) {

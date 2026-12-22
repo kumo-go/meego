@@ -17,7 +17,7 @@ package mock
 import (
 	"context"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 type mockCtxKeyType string

@@ -17,7 +17,7 @@
 //
 // import(
 //
-//	"github.com/kumo-go/meego/client/cache"
+//	"github.com/kumo-go/melon/client/cache"
 //
 // )
 //
@@ -35,7 +35,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // Cache interface contains all behaviors for cache adapter.

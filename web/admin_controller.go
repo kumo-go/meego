@@ -24,7 +24,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 
-	"github.com/kumo-go/meego/core/admin"
+	"github.com/kumo-go/melon/core/admin"
 )
 
 type adminController struct {

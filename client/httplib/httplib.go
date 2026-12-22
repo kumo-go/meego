@@ -15,7 +15,7 @@
 // Package httplib is used as http.Client
 // Usage:
 //
-// import "github.com/kumo-go/meego/client/httplib"
+// import "github.com/kumo-go/melon/client/httplib"
 //
 //	b := httplib.Post("http://beego.vip/")
 //	b.Param("username","astaxie")
@@ -46,12 +46,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/utils"
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/kumo-go/meego/core/berror"
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/berror"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 const contentTypeKey = "Content-Type"

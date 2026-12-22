@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/kumo-go/meego/web"
-	webContext "github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web"
+	webContext "github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/session"
 )
 
 func testRequest(t *testing.T, handler *web.ControllerRegister, path string, method string, code int) {

@@ -1,6 +1,6 @@
 # beego orm
 
-[![Build Status](https://drone.io/github.com/kumo-go/meego/status.png)](https://drone.io/github.com/kumo-go/meego/latest)
+[![Build Status](https://drone.io/github.com/kumo-go/melon/status.png)](https://drone.io/github.com/kumo-go/melon/latest)
 
 A powerful orm framework for go.
 
@@ -27,7 +27,7 @@ more features please read the docs
 
 **Install:**
 
-	go get github.com/kumo-go/meego/client/orm
+	go get github.com/kumo-go/melon/client/orm
 
 ## Changelog
 
@@ -45,7 +45,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/kumo-go/meego/client/orm"
+	"github.com/kumo-go/melon/client/orm"
 	_ "github.com/go-sql-driver/mysql" // import your used driver
 )
 

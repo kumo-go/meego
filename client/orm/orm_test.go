@@ -28,14 +28,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kumo-go/meego/client/orm/internal/utils"
+	"github.com/kumo-go/melon/client/orm/internal/utils"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/client/orm/clauses/order_clause"
-	"github.com/kumo-go/meego/client/orm/hints"
+	"github.com/kumo-go/melon/client/orm/clauses/order_clause"
+	"github.com/kumo-go/melon/client/orm/hints"
 )
 
 var _ = os.PathSeparator

@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/client/orm/internal/logs"
+	"github.com/kumo-go/melon/client/orm/internal/logs"
 )
 
 type Log = logs.Log

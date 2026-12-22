@@ -27,9 +27,9 @@ import (
 	_ "github.com/bradfitz/gomemcache/memcache"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/client/cache"
-	"github.com/kumo-go/meego/core/berror"
-	"github.com/kumo-go/meego/test/testutil"
+	"github.com/kumo-go/melon/client/cache"
+	"github.com/kumo-go/melon/core/berror"
+	"github.com/kumo-go/melon/test/testutil"
 )
 
 func TestMemcacheCache(t *testing.T) {

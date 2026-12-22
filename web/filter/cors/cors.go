@@ -16,8 +16,8 @@
 // Usage
 //
 //	import (
-//		"github.com/kumo-go/meego"
-//		"github.com/kumo-go/meego/web/filter/cors"
+//		"github.com/kumo-go/melon"
+//		"github.com/kumo-go/melon/web/filter/cors"
 //
 // )
 //
@@ -44,8 +44,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/web"
-	"github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/web"
+	"github.com/kumo-go/melon/web/context"
 )
 
 const (

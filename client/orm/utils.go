@@ -15,8 +15,8 @@
 package orm
 
 import (
-	"github.com/kumo-go/meego/client/orm/internal/models"
-	"github.com/kumo-go/meego/client/orm/internal/utils"
+	"github.com/kumo-go/melon/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/utils"
 )
 
 type StrTo = utils.StrTo

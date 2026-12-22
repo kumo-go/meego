@@ -15,7 +15,7 @@
 package hints
 
 import (
-	"github.com/kumo-go/meego/core/utils"
+	"github.com/kumo-go/melon/core/utils"
 )
 
 const (

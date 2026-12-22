@@ -6,9 +6,9 @@ an example for use captcha
 package controllers
 
 import (
-	"github.com/kumo-go/meego"
-	"github.com/kumo-go/meego/client/cache"
-	"github.com/kumo-go/meego/web/captcha"
+	"github.com/kumo-go/melon"
+	"github.com/kumo-go/melon/client/cache"
+	"github.com/kumo-go/melon/web/captcha"
 )
 
 var cpt *captcha.Captcha

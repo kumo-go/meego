@@ -19,10 +19,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/client/orm/internal/models"
+	"github.com/kumo-go/melon/client/orm/internal/models"
 
-	"github.com/kumo-go/meego/client/orm/clauses"
-	"github.com/kumo-go/meego/client/orm/clauses/order_clause"
+	"github.com/kumo-go/melon/client/orm/clauses"
+	"github.com/kumo-go/melon/client/orm/clauses/order_clause"
 )
 
 // table info struct.

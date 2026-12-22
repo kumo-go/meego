@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/kumo-go/meego/core/logs"
-	beecontext "github.com/kumo-go/meego/web/context"
+	"github.com/kumo-go/melon/core/logs"
+	beecontext "github.com/kumo-go/melon/web/context"
 )
 
 // ConvertParams converts http method params to values that will be passed to the method controller as arguments

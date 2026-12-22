@@ -15,7 +15,7 @@
 package cache
 
 import (
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 var NilCacheAdapter = berror.DefineCode(4002001, moduleName, "NilCacheAdapter", `

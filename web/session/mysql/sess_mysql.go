@@ -30,8 +30,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/web/session/mysql"
-//	"github.com/kumo-go/meego/web/session"
+//	_ "github.com/kumo-go/melon/web/session/mysql"
+//	"github.com/kumo-go/melon/web/session"
 //
 // )
 //
@@ -50,7 +50,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/web/session"
 )
 
 var (

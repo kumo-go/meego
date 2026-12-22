@@ -23,7 +23,7 @@ import (
 	"github.com/opentracing/opentracing-go"
 	"github.com/opentracing/opentracing-go/log"
 
-	"github.com/kumo-go/meego/client/httplib"
+	"github.com/kumo-go/melon/client/httplib"
 )
 
 type FilterChainBuilder struct {

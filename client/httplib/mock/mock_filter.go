@@ -18,7 +18,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/kumo-go/meego/client/httplib"
+	"github.com/kumo-go/melon/client/httplib"
 )
 
 // MockResponse will return mock response if find any suitable mock data

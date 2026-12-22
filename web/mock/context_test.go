@@ -23,7 +23,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/web"
+	"github.com/kumo-go/melon/web"
 )
 
 type TestController struct {

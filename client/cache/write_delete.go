@@ -20,7 +20,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 type WriteDeleteCache struct {

@@ -21,11 +21,6 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
-	"github.com/kumo-go/kconfig"
-	conf "github.com/kumo-go/meego/config"
-	"github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/session"
-	"github.com/stretchr/testify/assert"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -33,6 +28,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kumo-go/kconfig"
+	conf "github.com/kumo-go/melon/config"
+	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/session"
+	"github.com/stretchr/testify/assert"
 )
 
 const (

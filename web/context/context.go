@@ -15,7 +15,7 @@
 // Package context provide the context utils
 // Usage:
 //
-//	import "github.com/kumo-go/meego/web/context"
+//	import "github.com/kumo-go/melon/web/context"
 //
 //	ctx := context.Context{Request:req,ResponseWriter:rw}
 package context
@@ -40,8 +40,8 @@ import (
 	"google.golang.org/protobuf/proto"
 	"gopkg.in/yaml.v3"
 
-	"github.com/kumo-go/meego/core/utils"
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/web/session"
 )
 
 // Commonly used mime-types

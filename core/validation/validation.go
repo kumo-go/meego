@@ -15,7 +15,7 @@
 // Package validation for validations
 //
 //	import (
-//		"github.com/kumo-go/meego/core/validation"
+//		"github.com/kumo-go/melon/core/validation"
 //		"log"
 //	)
 //

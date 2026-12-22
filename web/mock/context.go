@@ -18,7 +18,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	beegoCtx "github.com/kumo-go/meego/web/context"
+	beegoCtx "github.com/kumo-go/melon/web/context"
 )
 
 func NewMockContext(req *http.Request) (*beegoCtx.Context, *httptest.ResponseRecorder) {

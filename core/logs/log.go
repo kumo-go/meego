@@ -15,7 +15,7 @@
 // Package logs provide a general log interface
 // Usage:
 //
-// import "github.com/kumo-go/meego/core/logs"
+// import "github.com/kumo-go/melon/core/logs"
 //
 //	log := NewLogger(10000)
 //	log.SetLogger("console", "")

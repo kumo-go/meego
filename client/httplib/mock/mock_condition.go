@@ -20,7 +20,7 @@ import (
 	"net/textproto"
 	"regexp"
 
-	"github.com/kumo-go/meego/client/httplib"
+	"github.com/kumo-go/melon/client/httplib"
 )
 
 type RequestCondition interface {

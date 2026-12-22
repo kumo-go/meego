@@ -33,8 +33,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kumo-go/meego/client/orm"
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/client/orm"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // const the data format for the bee generate migration datatype

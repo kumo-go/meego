@@ -21,8 +21,8 @@
 // Usage:
 // import(
 //
-//	_ "github.com/kumo-go/meego/client/cache/memcache"
-//	"github.com/kumo-go/meego/client/cache"
+//	_ "github.com/kumo-go/melon/client/cache/memcache"
+//	"github.com/kumo-go/melon/client/cache"
 //
 // )
 //
@@ -38,8 +38,8 @@ import (
 
 	"github.com/bradfitz/gomemcache/memcache"
 
-	"github.com/kumo-go/meego/client/cache"
-	"github.com/kumo-go/meego/core/berror"
+	"github.com/kumo-go/melon/client/cache"
+	"github.com/kumo-go/melon/core/berror"
 )
 
 // Cache Memcache adapter.

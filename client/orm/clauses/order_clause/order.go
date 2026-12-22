@@ -3,7 +3,7 @@ package order_clause
 import (
 	"strings"
 
-	"github.com/kumo-go/meego/client/orm/clauses"
+	"github.com/kumo-go/melon/client/orm/clauses"
 )
 
 type Sort int8

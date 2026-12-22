@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/core/admin"
+	"github.com/kumo-go/melon/core/admin"
 )
 
 type SampleDatabaseCheck struct{}

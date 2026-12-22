@@ -1,10 +1,10 @@
 package session
 
 import (
-	"github.com/kumo-go/meego/core/logs"
-	"github.com/kumo-go/meego/web"
-	webContext "github.com/kumo-go/meego/web/context"
-	"github.com/kumo-go/meego/web/session"
+	"github.com/kumo-go/melon/core/logs"
+	"github.com/kumo-go/melon/web"
+	webContext "github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/melon/web/session"
 )
 
 // Session maintain session for web service

@@ -20,7 +20,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 func TestDefaultIndexNaming_IndexName(t *testing.T) {

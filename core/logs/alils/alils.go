@@ -8,7 +8,7 @@ import (
 
 	"github.com/gogo/protobuf/proto"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 const (

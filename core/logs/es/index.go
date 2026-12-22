@@ -17,7 +17,7 @@ package es
 import (
 	"fmt"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // IndexNaming generate the index name

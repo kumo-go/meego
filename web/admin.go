@@ -21,7 +21,7 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/kumo-go/meego/core/logs"
+	"github.com/kumo-go/melon/core/logs"
 )
 
 // BeeAdminApp is the default adminApp used by admin module.
