@@ -140,7 +140,7 @@ func TestGetUint64(t *testing.T) {
 
 func TestAdditionalViewPaths(t *testing.T) {
 	tmpDir := os.TempDir()
-	dir1 := filepath.Join(tmpDir, "_meeTmp", "TestAdditionalViewPaths")
+	dir1 := filepath.Join(tmpDir, "_melonTmp", "TestAdditionalViewPaths")
 	dir2 := filepath.Join(tmpDir, "_beeTmp2", "TestAdditionalViewPaths")
 	defer os.RemoveAll(dir1)
 	defer os.RemoveAll(dir2)
@@ -200,7 +200,7 @@ func TestBindJson(t *testing.T) {
 	}
 	header := map[string][]string{"Content-Type": {"application/json"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(`{"foo": "FOO"}`)}
+	input := &context.MelonInput{RequestBody: []byte(`{"foo": "FOO"}`)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -214,7 +214,7 @@ func TestBindNoContentType(t *testing.T) {
 	}
 	header := map[string][]string{}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(`{"foo": "FOO"}`)}
+	input := &context.MelonInput{RequestBody: []byte(`{"foo": "FOO"}`)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -232,7 +232,7 @@ func TestBindXML(t *testing.T) {
 </root>`
 	header := map[string][]string{"Content-Type": {"text/xml"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(xmlBody)}
+	input := &context.MelonInput{RequestBody: []byte(xmlBody)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -246,7 +246,7 @@ func TestBindYAML(t *testing.T) {
 	}
 	header := map[string][]string{"Content-Type": {"application/x-yaml"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte("foo: FOO")}
+	input := &context.MelonInput{RequestBody: []byte("foo: FOO")}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)

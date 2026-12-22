@@ -50,7 +50,7 @@ var block = `{{define "block"}}
 
 func TestTemplate(t *testing.T) {
 	tmpDir := os.TempDir()
-	dir := filepath.Join(tmpDir, "_meeTmp", "TestTemplate")
+	dir := filepath.Join(tmpDir, "_melonTmp", "TestTemplate")
 	files := []string{
 		"header.tpl",
 		"index.tpl",
@@ -114,7 +114,7 @@ var user = `<!DOCTYPE html>
 
 func TestRelativeTemplate(t *testing.T) {
 	tmpDir := os.TempDir()
-	dir := filepath.Join(tmpDir, "_meeTmp")
+	dir := filepath.Join(tmpDir, "_melonTmp")
 
 	// Just add dir to known viewPaths
 	if err := AddViewPath(dir); err != nil {
@@ -228,7 +228,7 @@ func TestTemplateLayout(t *testing.T) {
 	tmpDir, err := os.Getwd()
 	assert.Nil(t, err)
 
-	dir := filepath.Join(tmpDir, "_meeTmp", "TestTemplateLayout")
+	dir := filepath.Join(tmpDir, "_melonTmp", "TestTemplateLayout")
 	files := []string{
 		"add.tpl",
 		"layout_blog.tpl",
