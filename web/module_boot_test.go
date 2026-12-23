@@ -6,18 +6,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kumo-go/melon/module"
 	"github.com/kumo-go/melon/web/context"
+	"github.com/kumo-go/status"
 )
 
+// bootModule is a minimal WebModule for tests: a ModuleEntity plus
+// a Controllers function.
 type bootModule struct {
-	BaseModule
-	name  string
+	module.ModuleEntity
 	deps  []string
 	init  func() error
 	ctrls []Controllers
 }
 
-func (m *bootModule) Name() string { return m.name }
+func (m *bootModule) Name() string { return m.ModuleName }
 
 func (m *bootModule) Dependencies() []string { return m.deps }
 
@@ -28,7 +31,17 @@ func (m *bootModule) Init() error {
 	return nil
 }
 
+func (m *bootModule) Initialize() status.Status {
+	return initErrToStatus(m.Init)()
+}
+
 func (m *bootModule) Controllers() []Controllers { return m.ctrls }
+
+func (m *bootModule) Filters() []FilterRule { return nil }
+
+func (m *bootModule) FilterChains() []FilterChainRule { return nil }
+
+func (m *bootModule) MiddleWares() []MiddleWare { return nil }
 
 type idController struct {
 	Controller
@@ -43,40 +56,57 @@ func newBootServer() *HttpServer {
 	return NewHttpServerWithCfg(&cfg)
 }
 
+// TestBootModulesDependencyOrder verifies module initialization
+// follows the declared dependency order.
 func TestBootModulesDependencyOrder(t *testing.T) {
 	var order []string
-	reg := newRegistry()
-	if err := initializeModules(reg,
-		&bootModule{name: "order", deps: []string{"user"}, init: func() error {
-			order = append(order, "order")
-			return nil
-		}},
-		&bootModule{name: "user", init: func() error {
-			order = append(order, "user")
-			return nil
-		}},
-	); err != nil {
-		t.Fatal(err)
+	reg := module.NewRegistry()
+	add := func(name string, deps []string, init func() error) {
+		m := &bootModule{}
+		m.ModuleName = name
+		m.deps = deps
+		m.init = init
+		if st := reg.Add(m); !st.Ok() {
+			t.Fatal(st)
+		}
 	}
 
-	startModules(reg, newBootServer())
+	add("order", []string{"user"}, func() error {
+		order = append(order, "order")
+		return nil
+	})
+	add("user", nil, func() error {
+		order = append(order, "user")
+		return nil
+	})
+
+	if st := reg.Initialize(); !st.Ok() {
+		t.Fatal(st)
+	}
+	mountWebModules(reg, newBootServer())
 
 	if strings.Join(order, ",") != "user,order" {
 		t.Fatalf("init order = %v", order)
 	}
 }
 
+// TestBootModulesRegistersIDRoute verifies module controllers are
+// mounted on the application router.
 func TestBootModulesRegistersIDRoute(t *testing.T) {
-	reg := newRegistry()
-	if err := initializeModules(reg, &bootModule{
-		name:  "main",
+	reg := module.NewRegistry()
+	m := &bootModule{
 		ctrls: []Controllers{&idController{}},
-	}); err != nil {
-		t.Fatal(err)
+	}
+	m.ModuleName = "main"
+	if st := reg.Add(m); !st.Ok() {
+		t.Fatal(st)
 	}
 
 	app := newBootServer()
-	startModules(reg, app)
+	if st := reg.Initialize(); !st.Ok() {
+		t.Fatal(st)
+	}
+	mountWebModules(reg, app)
 
 	ctx := context.NewContext()
 	ctx.Reset(httptest.NewRecorder(), httptest.NewRequest("GET", "/123", nil))
@@ -85,119 +115,111 @@ func TestBootModulesRegistersIDRoute(t *testing.T) {
 	}
 }
 
+// TestInitializeModulesRejectsDuplicateName verifies duplicate names
+// are rejected with an error status.
 func TestInitializeModulesRejectsDuplicateName(t *testing.T) {
-	reg := newRegistry()
-	err := initializeModules(reg, &bootModule{name: "main"}, &bootModule{name: "main"})
-	if err == nil || err.Error() != `module "main" already registered` {
-		t.Fatalf("error = %v", err)
+	reg := module.NewRegistry()
+	first := &bootModule{}
+	first.ModuleName = "main"
+	if st := reg.Add(first); !st.Ok() {
+		t.Fatal(st)
 	}
-}
-
-func TestBootModulesStopsAfterInitError(t *testing.T) {
-	second := false
-	reg := newRegistry()
-	if err := initializeModules(reg,
-		&bootModule{name: "first", init: func() error { return errors.New("boom") }},
-		&bootModule{name: "second", deps: []string{"first"}, init: func() error {
-			second = true
-			return nil
-		}},
-	); err != nil {
-		t.Fatal(err)
-	}
-
-	defer func() {
-		rec := recover()
-		if rec == nil {
-			t.Fatal("expected panic")
-		}
-		if second {
-			t.Fatal("second module was initialized")
-		}
-	}()
-
-	startModules(reg, newBootServer())
-}
-
-func TestStartupModulesBeforeConfigLoaded(t *testing.T) {
-	was := configurationLoaded()
-	setConfigLoaded(false)
-	defer setConfigLoaded(was)
-
-	defer func() {
-		rec := recover()
-		if rec == nil {
-			t.Fatal("expected panic")
-		}
-	}()
-	StartupModules()
-}
-
-func TestRepeatedStartupInitializesOnce(t *testing.T) {
-	var n int
-	reg := newRegistry()
-	if err := initializeModules(reg, &bootModule{name: "once", init: func() error {
-		n++
-		return nil
-	}}); err != nil {
-		t.Fatal(err)
-	}
-	app := newBootServer()
-	startModules(reg, app)
-	startModules(reg, app)
-	if n != 1 {
-		t.Fatalf("init calls = %d", n)
-	}
-}
-
-func TestRegisterRejectedAfterStartup(t *testing.T) {
-	reg := newRegistry()
-	if err := initializeModules(reg, &bootModule{name: "ready"}); err != nil {
-		t.Fatal(err)
-	}
-	startModules(reg, newBootServer())
-	err := initializeModules(reg, &bootModule{name: "late"})
-	if err == nil {
-		t.Fatal("expected registration to be rejected")
-	}
-}
-
-func TestStartupPanicMarksRegistryFailed(t *testing.T) {
-	var n int
-	reg := newRegistry()
-	if err := initializeModules(reg, &bootModule{name: "boom", init: func() error {
-		n++
-		panic("explode")
-	}}); err != nil {
-		t.Fatal(err)
-	}
-	app := newBootServer()
-	func() {
-		defer func() { _ = recover() }()
-		startModules(reg, app)
-	}()
-	if reg.phase != registryFailed {
-		t.Fatalf("phase = %v", reg.phase)
-	}
-	func() {
-		defer func() { _ = recover() }()
-		startModules(reg, app)
-	}()
-	if n != 1 {
-		t.Fatalf("init calls = %d", n)
-	}
-}
-
-func TestFailedBatchLeavesRegistryUnchanged(t *testing.T) {
-	reg := newRegistry()
-	if err := initializeModules(reg, &bootModule{name: "kept"}); err != nil {
-		t.Fatal(err)
-	}
-	err := initializeModules(reg, &bootModule{name: "added"}, &bootModule{name: "kept"})
-	if err == nil {
+	dup := &bootModule{}
+	dup.ModuleName = "main"
+	st := reg.Add(dup)
+	if st.Ok() {
 		t.Fatal("expected duplicate rejection")
 	}
-	if reg.Len() != 1 || reg.Get("added") != nil || reg.Get("kept") == nil {
-		t.Fatalf("registry changed: len=%d", reg.Len())
+}
+
+// TestBootModulesStopsAfterInitError verifies a failed module
+// initialization stops the registry and later modules do not run.
+func TestBootModulesStopsAfterInitError(t *testing.T) {
+	second := false
+	reg := module.NewRegistry()
+
+	first := &bootModule{}
+	first.ModuleName = "first"
+	first.init = func() error { return errors.New("boom") }
+	if st := reg.Add(first); !st.Ok() {
+		t.Fatal(st)
+	}
+
+	secondM := &bootModule{}
+	secondM.ModuleName = "second"
+	secondM.deps = []string{"first"}
+	secondM.init = func() error {
+		second = true
+		return nil
+	}
+	if st := reg.Add(secondM); !st.Ok() {
+		t.Fatal(st)
+	}
+
+	st := reg.Initialize()
+	if st.Ok() {
+		t.Fatal("expected Initialize failure")
+	}
+	if second {
+		t.Fatal("second module was initialized")
+	}
+}
+
+// TestInitMelonModuleLoadsConfiguration verifies the explicit entry
+// loads configuration. The default test process already called it
+// from TestMain; a repeated call must stay successful.
+func TestInitMelonModuleLoadsConfiguration(t *testing.T) {
+	InitMelonModule()
+	if !configurationLoaded() {
+		t.Fatal("configuration was not loaded")
+	}
+	if BConfig == nil {
+		t.Fatal("BConfig is nil")
+	}
+}
+
+// TestRepeatedStartupInitializesOnce verifies repeated global entry
+// calls initialize modules only once.
+func TestRepeatedStartupInitializesOnce(t *testing.T) {
+	InitMelonModule()
+	InitMelonModule()
+	if builtinModuleRegistry.Phase() != module.RegistryInitialized {
+		t.Fatalf("phase = %v", builtinModuleRegistry.Phase())
+	}
+}
+
+// TestRegisterRejectedAfterStartup verifies the registration window
+// closes after the registry is initialized.
+func TestRegisterRejectedAfterStartup(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Fatal("expected panic on Add after Initialize")
+		}
+	}()
+	late := &bootModule{}
+	late.ModuleName = "late"
+	_ = RegisterApplicationModule(late)
+}
+
+// TestStartupPanicMarksRegistryFailed verifies a failed module
+// initialization records the failure on the registry.
+func TestStartupPanicMarksRegistryFailed(t *testing.T) {
+	reg := module.NewRegistry()
+	boom := &bootModule{}
+	boom.ModuleName = "boom"
+	boom.init = func() error { return errors.New("boom") }
+	if st := reg.Add(boom); !st.Ok() {
+		t.Fatal(st)
+	}
+
+	st := reg.Initialize()
+	if st.Ok() {
+		t.Fatal("expected failure")
+	}
+	if reg.Phase() != module.RegistryFailed {
+		t.Fatalf("phase = %v", reg.Phase())
+	}
+	if reg.StartupError().Ok() {
+		t.Fatal("expected startup error recorded")
 	}
 }

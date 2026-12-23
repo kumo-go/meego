@@ -26,7 +26,7 @@ import (
 	"github.com/kumo-go/melon/client/httplib"
 )
 
-type CustomSpanFunc func(span trace.Span, ctx context.Context, req *httplib.BeegoHTTPRequest, resp *http.Response, err error)
+type CustomSpanFunc func(span trace.Span, ctx context.Context, req *httplib.MelonHTTPRequest, resp *http.Response, err error)
 
 type OtelFilterChainBuilder struct {
 	// TagURL true will tag span with url
@@ -43,11 +43,11 @@ func NewOpenTelemetryFilter(tagURL bool, spanFunc CustomSpanFunc) *OtelFilterCha
 }
 
 func (builder *OtelFilterChainBuilder) FilterChain(next httplib.Filter) httplib.Filter {
-	return func(ctx context.Context, req *httplib.BeegoHTTPRequest) (*http.Response, error) {
+	return func(ctx context.Context, req *httplib.MelonHTTPRequest) (*http.Response, error) {
 		method := req.GetRequest().Method
 
 		operationName := method + "#" + req.GetRequest().URL.Path
-		spanCtx, span := otel.Tracer("beego").Start(ctx, operationName)
+		spanCtx, span := otel.Tracer("melon").Start(ctx, operationName)
 		defer span.End()
 
 		otel.GetTextMapPropagator().Inject(spanCtx, propagation.HeaderCarrier(req.GetRequest().Header))
@@ -62,7 +62,7 @@ func (builder *OtelFilterChainBuilder) FilterChain(next httplib.Filter) httplib.
 
 		span.SetAttributes(attribute.String("http.scheme", req.GetRequest().URL.Scheme))
 		span.SetAttributes(attribute.String("span.kind", "client"))
-		span.SetAttributes(attribute.String("component", "beego"))
+		span.SetAttributes(attribute.String("component", "melon"))
 
 		if builder.tagURL {
 			span.SetAttributes(attribute.String("http.url", req.GetRequest().URL.String()))

@@ -22,12 +22,15 @@ import (
 	"sync"
 
 	"github.com/kumo-go/kconfig"
+	"github.com/kumo-go/kconfig/finder"
 	"github.com/kumo-go/kconfig/identity"
 	conf "github.com/kumo-go/melon/config"
 	"github.com/kumo-go/melon/core/logs"
 	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/module"
 	"github.com/kumo-go/melon/web/context"
 	"github.com/kumo-go/melon/web/session"
+	"github.com/kumo-go/status"
 )
 
 var (
@@ -38,10 +41,13 @@ var (
 	// GlobalSessions is the instance for the session manager
 	GlobalSessions *session.Manager
 
-	ApplicationConfig *kconfig.Manager = kconfig.NewManager("application", "meego")
+	ApplicationConfig *kconfig.Manager = newApplicationConfig()
 
-	// appConfigPath is the path to the config files
-	appConfigPath string
+	// AppConfigPath is the application online configuration file.
+	// The default is manifest/melon_app.toml. Callers may replace it
+	// before InitMelonModule. FindAppConfig returns candidate paths
+	// and does not write this value.
+	AppConfigPath = "manifest/melon_app.toml"
 	// appConfigProvider is the provider for the config, default is ini
 	appConfigProvider = "ini"
 	// configLoaded is true only after parseConfig succeeds.
@@ -51,23 +57,67 @@ var (
 	WorkPath string
 )
 
-func init() {
+// initBackgroundOnce guards initializeBackground: the kconfig manager
+// locks its background layer after the online configuration is
+// initialized, so the load can run at most once per process.
+// The background-config module is the only executor; users trigger
+// it through the explicit InitMelonModule call.
+var initBackgroundOnce sync.Once
+
+func initializeBackground() status.Status {
+	var st status.Status = status.OkStatus()
+	initBackgroundOnce.Do(func() {
+		st = loadBackgroundConfig()
+	})
+	return st
+}
+
+func loadBackgroundConfig() status.Status {
 	BConfig = newBConfig()
 	var err error
 	if AppPath, err = filepath.Abs(filepath.Dir(os.Args[0])); err != nil {
-		panic(err)
+		return status.InternalErrorf("%v", err)
 	}
 	WorkPath, err = os.Getwd()
 	if err != nil {
-		panic(err)
+		return status.InternalErrorf("%v", err)
 	}
-	filename := "app.toml"
-	if os.Getenv("MEEGO_RUNMODE") != "" {
-		filename = os.Getenv("MEEGO_RUNMODE") + ".app.toml"
+	if AppConfigPath == "" {
+		panic("melon: AppConfigPath must be set before InitMelonModule")
 	}
-	appConfigPath = filepath.Join(WorkPath, "conf", filename)
-	if err = parseConfig(appConfigPath); err != nil {
-		panic(err)
+	if err = parseConfig(AppConfigPath); err != nil {
+		return status.InternalErrorf("%v", err)
+	}
+	return status.OkStatus()
+}
+
+// FindAppConfig searches for melon_app.toml and returns every matching
+// absolute path. It does not write AppConfigPath and does not load
+// configuration. When searchPaths is empty, the current working
+// directory is used.
+func FindAppConfig(searchPaths ...string) ([]string, status.Status) {
+	identities, st := finder.FindFile("melon_app.toml", searchPaths...)
+	if len(identities) == 0 {
+		return nil, st
+	}
+	paths := make([]string, 0, len(identities))
+	for i := range identities {
+		paths = append(paths, identities[i].Url.LocalPath())
+	}
+	return paths, st
+}
+
+const ConfigType module.Type = 0
+
+func registerBackGroudConfig() {
+	m := module.ModuleEntity{}
+	m.InitializeFunct = initializeBackground
+	m.ModulePrefix = "background"
+	m.ModuleName = "background-config"
+	m.ModuleType = ConfigType
+	s := RegisterApplicationModule(&m)
+	if !s.Ok() {
+		panic(s)
 	}
 }
 
@@ -115,11 +165,11 @@ func newBConfig() *conf.Config {
 	return res
 }
 
-// parseConfig publishes appConfigPath as the online configuration.
+// parseConfig publishes configPath as the online configuration.
 // A missing file publishes the embedded default. kconfig parses the file.
-func parseConfig(appConfigPath string) error {
-	if utils.FileExists(appConfigPath) {
-		if st := ApplicationConfig.LoadLocalFile(appConfigPath); !st.Ok() {
+func parseConfig(configPath string) error {
+	if utils.FileExists(configPath) {
+		if st := ApplicationConfig.LoadLocalFile(configPath); !st.Ok() {
 			setConfigLoaded(false)
 			return st
 		}
@@ -153,8 +203,8 @@ func LoadAppConfig(adapterName, configPath string) error {
 		return err
 	}
 
-	appConfigPath = absConfigPath
+	AppConfigPath = absConfigPath
 	appConfigProvider = adapterName
 
-	return parseConfig(appConfigPath)
+	return parseConfig(AppConfigPath)
 }

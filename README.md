@@ -1,11 +1,11 @@
-# Beego [![Test](https://github.com/beego/beego/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/melon.svg)](https://pkg.go.dev/github.com/kumo-go/melon)
+# Melon [![Test](https://github.com/kumo-go/melon/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/beego/beego/actions/workflows/test.yml) [![Go Report Card](https://goreportcard.com/badge/github.com/beego/beego)](https://goreportcard.com/report/github.com/beego/beego) [![Go Reference](https://pkg.go.dev/badge/github.com/kumo-go/melon.svg)](https://pkg.go.dev/github.com/kumo-go/melon)
 
-Beego is used for rapid development of enterprise application in Go, including RESTful APIs, web apps and backend services.
+Melon is used for rapid development of enterprise application in Go, including RESTful APIs, web apps and backend services.
 
 It is inspired by Tornado, Sinatra and Flask. beego has some Go-specific features such as interfaces and struct embedding.
 
 ## Quick Start
-- [New Doc Website - unavailable](https://beego.gocn.vip)
+- [New Doc Website - unavailable](https://melon.gocn.vip)
 - [New Doc Website Backup @flycash](https://doc.meoying.com/en-US/beego/developing/)
 - [New Doc Website source code](https://github.com/beego/beego-doc)
 - [Old Doc - github](https://github.com/beego/beedoc)
@@ -79,7 +79,7 @@ Congratulations! You've just built your first **beego** app.
 
 ## Community
 
-* Welcome to join us in Slack: [https://beego.slack.com invite](https://join.slack.com/t/beego/shared_invite/zt-fqlfjaxs-_CRmiITCSbEqQG9NeBqXKA),
+* Welcome to join us in Slack: [https://melon.slack.com invite](https://join.slack.com/t/beego/shared_invite/zt-fqlfjaxs-_CRmiITCSbEqQG9NeBqXKA),
 * QQ Group ID:523992905
 * [Contribution Guide](https://github.com/beego/beedoc/blob/master/en-US/intro/contributing.md).
 

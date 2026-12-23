@@ -61,7 +61,7 @@ func (builder *FilterChainBuilder) FilterChain(next web.FilterFunc) web.FilterFu
 
 func (builder *FilterChainBuilder) buildVec() *prometheus.SummaryVec {
 	summaryVec := prometheus.NewSummaryVec(prometheus.SummaryOpts{
-		Name:      "beego",
+		Name:      "melon",
 		Subsystem: "http_request",
 		ConstLabels: map[string]string{
 			"server":  web.BConfig.ServerName,
@@ -75,18 +75,18 @@ func (builder *FilterChainBuilder) buildVec() *prometheus.SummaryVec {
 
 func registerBuildInfo() {
 	buildInfo := prometheus.NewGaugeVec(prometheus.GaugeOpts{
-		Name:      "beego",
+		Name:      "melon",
 		Subsystem: "build_info",
 		Help:      "The building information",
 		ConstLabels: map[string]string{
 			"appname":        web.BConfig.AppName,
-			"build_version":  beego.BuildVersion,
-			"build_revision": beego.BuildGitRevision,
-			"build_status":   beego.BuildStatus,
-			"build_tag":      beego.BuildTag,
-			"build_time":     strings.Replace(beego.BuildTime, "--", " ", 1),
-			"go_version":     beego.GoVersion,
-			"git_branch":     beego.GitBranch,
+			"build_version":  melon.BuildVersion,
+			"build_revision": melon.BuildGitRevision,
+			"build_status":   melon.BuildStatus,
+			"build_tag":      melon.BuildTag,
+			"build_time":     strings.Replace(melon.BuildTime, "--", " ", 1),
+			"go_version":     melon.GoVersion,
+			"git_branch":     melon.GitBranch,
 			"start_time":     time.Now().Format("2006-01-02 15:04:05"),
 		},
 	}, []string{})

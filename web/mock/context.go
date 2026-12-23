@@ -18,11 +18,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	beegoCtx "github.com/kumo-go/melon/web/context"
+	melonCtx "github.com/kumo-go/melon/web/context"
 )
 
-func NewMockContext(req *http.Request) (*beegoCtx.Context, *httptest.ResponseRecorder) {
-	ctx := beegoCtx.NewContext()
+func NewMockContext(req *http.Request) (*melonCtx.Context, *httptest.ResponseRecorder) {
+	ctx := melonCtx.NewContext()
 	resp := httptest.NewRecorder()
 	ctx.Reset(resp, req)
 	return ctx, resp

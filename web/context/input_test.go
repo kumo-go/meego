@@ -93,13 +93,13 @@ func TestBind(t *testing.T) {
 	}
 	for _, c := range cases {
 		r, _ := http.NewRequest("GET", c.request, nil)
-		beegoInput := NewInput()
-		beegoInput.Context = NewContext()
-		beegoInput.Context.Reset(httptest.NewRecorder(), r)
+		MelonInput := NewInput()
+		MelonInput.Context = NewContext()
+		MelonInput.Context.Reset(httptest.NewRecorder(), r)
 
 		for _, item := range c.valueGp {
 			got := item.empty
-			err := beegoInput.Bind(&got, item.field)
+			err := MelonInput.Bind(&got, item.field)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -113,45 +113,45 @@ func TestBind(t *testing.T) {
 
 func TestSubDomain(t *testing.T) {
 	r, _ := http.NewRequest("GET", "http://www.example.com/?id=123&isok=true&ft=1.2&ol[0]=1&ol[1]=2&ul[]=str&ul[]=array&user.Name=astaxie", nil)
-	beegoInput := NewInput()
-	beegoInput.Context = NewContext()
-	beegoInput.Context.Reset(httptest.NewRecorder(), r)
+	MelonInput := NewInput()
+	MelonInput.Context = NewContext()
+	MelonInput.Context.Reset(httptest.NewRecorder(), r)
 
-	subdomain := beegoInput.SubDomains()
+	subdomain := MelonInput.SubDomains()
 	if subdomain != "www" {
 		t.Fatal("Subdomain parse error, got" + subdomain)
 	}
 
 	r, _ = http.NewRequest("GET", "http://localhost/", nil)
-	beegoInput.Context.Request = r
-	if beegoInput.SubDomains() != "" {
-		t.Fatal("Subdomain parse error, should be empty, got " + beegoInput.SubDomains())
+	MelonInput.Context.Request = r
+	if MelonInput.SubDomains() != "" {
+		t.Fatal("Subdomain parse error, should be empty, got " + MelonInput.SubDomains())
 	}
 
 	r, _ = http.NewRequest("GET", "http://aa.bb.example.com/", nil)
-	beegoInput.Context.Request = r
-	if beegoInput.SubDomains() != "aa.bb" {
-		t.Fatal("Subdomain parse error, got " + beegoInput.SubDomains())
+	MelonInput.Context.Request = r
+	if MelonInput.SubDomains() != "aa.bb" {
+		t.Fatal("Subdomain parse error, got " + MelonInput.SubDomains())
 	}
 
 	/* TODO Fix this
 	r, _ = http.NewRequest("GET", "http://127.0.0.1/", nil)
-	beegoInput.Context.Request = r
-	if beegoInput.SubDomains() != "" {
-		t.Fatal("Subdomain parse error, got " + beegoInput.SubDomains())
+	MelonInput.Context.Request = r
+	if MelonInput.SubDomains() != "" {
+		t.Fatal("Subdomain parse error, got " + MelonInput.SubDomains())
 	}
 	*/
 
 	r, _ = http.NewRequest("GET", "http://example.com/", nil)
-	beegoInput.Context.Request = r
-	if beegoInput.SubDomains() != "" {
-		t.Fatal("Subdomain parse error, got " + beegoInput.SubDomains())
+	MelonInput.Context.Request = r
+	if MelonInput.SubDomains() != "" {
+		t.Fatal("Subdomain parse error, got " + MelonInput.SubDomains())
 	}
 
 	r, _ = http.NewRequest("GET", "http://aa.bb.cc.dd.example.com/", nil)
-	beegoInput.Context.Request = r
-	if beegoInput.SubDomains() != "aa.bb.cc.dd" {
-		t.Fatal("Subdomain parse error, got " + beegoInput.SubDomains())
+	MelonInput.Context.Request = r
+	if MelonInput.SubDomains() != "aa.bb.cc.dd" {
+		t.Fatal("Subdomain parse error, got " + MelonInput.SubDomains())
 	}
 }
 
@@ -208,12 +208,12 @@ func TestParams(t *testing.T) {
 }
 
 func BenchmarkQuery(b *testing.B) {
-	beegoInput := NewInput()
-	beegoInput.Context = NewContext()
-	beegoInput.Context.Request, _ = http.NewRequest("POST", "http://www.example.com/?q=foo", nil)
+	MelonInput := NewInput()
+	MelonInput.Context = NewContext()
+	MelonInput.Context.Request, _ = http.NewRequest("POST", "http://www.example.com/?q=foo", nil)
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
-			beegoInput.Query("q")
+			MelonInput.Query("q")
 		}
 	})
 }

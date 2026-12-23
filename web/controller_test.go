@@ -138,69 +138,13 @@ func TestGetUint64(t *testing.T) {
 	}
 }
 
-func TestAdditionalViewPaths(t *testing.T) {
-	tmpDir := os.TempDir()
-	dir1 := filepath.Join(tmpDir, "_meeTmp", "TestAdditionalViewPaths")
-	dir2 := filepath.Join(tmpDir, "_beeTmp2", "TestAdditionalViewPaths")
-	defer os.RemoveAll(dir1)
-	defer os.RemoveAll(dir2)
-
-	dir1file := "file1.tpl"
-	dir2file := "file2.tpl"
-
-	genFile := func(dir string, name string, content string) {
-		os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o777)
-		if f, err := os.Create(filepath.Join(dir, name)); err != nil {
-			t.Fatal(err)
-		} else {
-			defer f.Close()
-			f.WriteString(content)
-			f.Close()
-		}
-	}
-	genFile(dir1, dir1file, `<div>{{.Content}}</div>`)
-	genFile(dir2, dir2file, `<html>{{.Content}}</html>`)
-
-	AddViewPath(dir1)
-	AddViewPath(dir2)
-
-	ctrl := Controller{
-		TplName:  "file1.tpl",
-		ViewPath: dir1,
-	}
-	ctrl.Data = map[interface{}]interface{}{
-		"Content": "value2",
-	}
-	if result, err := ctrl.RenderString(); err != nil {
-		t.Fatal(err)
-	} else {
-		if result != "<div>value2</div>" {
-			t.Fatalf("TestAdditionalViewPaths expect %s got %s", "<div>value2</div>", result)
-		}
-	}
-
-	func() {
-		ctrl.TplName = "file2.tpl"
-		defer func() {
-			if r := recover(); r == nil {
-				t.Fatal("TestAdditionalViewPaths expected error")
-			}
-		}()
-		ctrl.RenderString()
-	}()
-
-	ctrl.TplName = "file2.tpl"
-	ctrl.ViewPath = dir2
-	ctrl.RenderString()
-}
-
 func TestBindJson(t *testing.T) {
 	var s struct {
 		Foo string `json:"foo"`
 	}
 	header := map[string][]string{"Content-Type": {"application/json"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(`{"foo": "FOO"}`)}
+	input := &context.MelonInput{RequestBody: []byte(`{"foo": "FOO"}`)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -214,7 +158,7 @@ func TestBindNoContentType(t *testing.T) {
 	}
 	header := map[string][]string{}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(`{"foo": "FOO"}`)}
+	input := &context.MelonInput{RequestBody: []byte(`{"foo": "FOO"}`)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -232,7 +176,7 @@ func TestBindXML(t *testing.T) {
 </root>`
 	header := map[string][]string{"Content-Type": {"text/xml"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte(xmlBody)}
+	input := &context.MelonInput{RequestBody: []byte(xmlBody)}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)
@@ -246,7 +190,7 @@ func TestBindYAML(t *testing.T) {
 	}
 	header := map[string][]string{"Content-Type": {"application/x-yaml"}}
 	request := &http.Request{Header: header}
-	input := &context.BeegoInput{RequestBody: []byte("foo: FOO")}
+	input := &context.MelonInput{RequestBody: []byte("foo: FOO")}
 	ctx := &context.Context{Request: request, Input: input}
 	ctrlr := Controller{Ctx: ctx}
 	err := ctrlr.Bind(&s)

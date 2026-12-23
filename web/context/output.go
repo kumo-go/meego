@@ -35,34 +35,34 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// BeegoOutput does work for sending response header.
-type BeegoOutput struct {
+// MelonOutput does work for sending response header.
+type MelonOutput struct {
 	Context    *Context
 	Status     int
 	EnableGzip bool
 }
 
-// NewOutput returns new BeegoOutput.
+// NewOutput returns new MelonOutput.
 // Empty when initialized
-func NewOutput() *BeegoOutput {
-	return &BeegoOutput{}
+func NewOutput() *MelonOutput {
+	return &MelonOutput{}
 }
 
-// Reset initializes BeegoOutput
-func (output *BeegoOutput) Reset(ctx *Context) {
+// Reset initializes MelonOutput
+func (output *MelonOutput) Reset(ctx *Context) {
 	output.Context = ctx
 	output.Status = 0
 }
 
 // Header sets response header item string via given key.
-func (output *BeegoOutput) Header(key, val string) {
+func (output *MelonOutput) Header(key, val string) {
 	output.Context.ResponseWriter.Header().Set(key, val)
 }
 
 // Body sets the response body content.
 // if EnableGzip, content is compressed.
 // Sends out response body directly.
-func (output *BeegoOutput) Body(content []byte) error {
+func (output *MelonOutput) Body(content []byte) error {
 	var encoding string
 	buf := &bytes.Buffer{}
 	if output.EnableGzip {
@@ -88,7 +88,7 @@ func (output *BeegoOutput) Body(content []byte) error {
 
 // Cookie sets a cookie value via given key.
 // others: used to set a cookie's max age time, path,domain, secure and httponly.
-func (output *BeegoOutput) Cookie(name string, value string, others ...interface{}) {
+func (output *MelonOutput) Cookie(name string, value string, others ...interface{}) {
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "%s=%s", sanitizeName(name), sanitizeValue(value))
 
@@ -193,7 +193,7 @@ func errorRenderer(err error) Renderer {
 
 // JSON writes json to the response body.
 // if encoding is true, it converts utf-8 to \u0000 type.
-func (output *BeegoOutput) JSON(data interface{}, hasIndent bool, encoding bool) error {
+func (output *MelonOutput) JSON(data interface{}, hasIndent bool, encoding bool) error {
 	output.Header("Content-Type", "application/json; charset=utf-8")
 	var content []byte
 	var err error
@@ -213,7 +213,7 @@ func (output *BeegoOutput) JSON(data interface{}, hasIndent bool, encoding bool)
 }
 
 // YAML writes yaml to the response body.
-func (output *BeegoOutput) YAML(data interface{}) error {
+func (output *MelonOutput) YAML(data interface{}) error {
 	output.Header("Content-Type", "application/x-yaml; charset=utf-8")
 	var content []byte
 	var err error
@@ -226,7 +226,7 @@ func (output *BeegoOutput) YAML(data interface{}) error {
 }
 
 // Proto writes protobuf to the response body.
-func (output *BeegoOutput) Proto(data proto.Message) error {
+func (output *MelonOutput) Proto(data proto.Message) error {
 	output.Header("Content-Type", "application/x-protobuf; charset=utf-8")
 	var content []byte
 	var err error
@@ -239,7 +239,7 @@ func (output *BeegoOutput) Proto(data proto.Message) error {
 }
 
 // JSONP writes jsonp to the response body.
-func (output *BeegoOutput) JSONP(data interface{}, hasIndent bool) error {
+func (output *MelonOutput) JSONP(data interface{}, hasIndent bool) error {
 	output.Header("Content-Type", "application/javascript; charset=utf-8")
 	var content []byte
 	var err error
@@ -265,7 +265,7 @@ func (output *BeegoOutput) JSONP(data interface{}, hasIndent bool) error {
 }
 
 // XML writes xml string to the response body.
-func (output *BeegoOutput) XML(data interface{}, hasIndent bool) error {
+func (output *MelonOutput) XML(data interface{}, hasIndent bool) error {
 	output.Header("Content-Type", "application/xml; charset=utf-8")
 	var content []byte
 	var err error
@@ -282,7 +282,7 @@ func (output *BeegoOutput) XML(data interface{}, hasIndent bool) error {
 }
 
 // ServeFormatted serves YAML, XML or JSON, depending on the value of the Accept header
-func (output *BeegoOutput) ServeFormatted(data interface{}, hasIndent bool, hasEncode ...bool) error {
+func (output *MelonOutput) ServeFormatted(data interface{}, hasIndent bool, hasEncode ...bool) error {
 	accept := output.Context.Input.Header("Accept")
 	switch accept {
 	case ApplicationYAML:
@@ -296,7 +296,7 @@ func (output *BeegoOutput) ServeFormatted(data interface{}, hasIndent bool, hasE
 
 // Download forces response for download file.
 // Prepares the download response header automatically.
-func (output *BeegoOutput) Download(file string, filename ...string) {
+func (output *MelonOutput) Download(file string, filename ...string) {
 	// check get file error, file not found or other error.
 	if _, err := os.Stat(file); err != nil {
 		http.ServeFile(output.Context.ResponseWriter, output.Context.Request, file)
@@ -334,7 +334,7 @@ func (output *BeegoOutput) Download(file string, filename ...string) {
 
 // ContentType sets the content type from ext string.
 // MIME type is given in mime package.
-func (output *BeegoOutput) ContentType(ext string) {
+func (output *MelonOutput) ContentType(ext string) {
 	if !strings.HasPrefix(ext, ".") {
 		ext = "." + ext
 	}
@@ -346,61 +346,61 @@ func (output *BeegoOutput) ContentType(ext string) {
 
 // SetStatus sets the response status code.
 // Writes response header directly.
-func (output *BeegoOutput) SetStatus(status int) {
+func (output *MelonOutput) SetStatus(status int) {
 	output.Status = status
 }
 
 // IsCachable returns boolean of if this request is cached.
 // HTTP 304 means cached.
-func (output *BeegoOutput) IsCachable() bool {
+func (output *MelonOutput) IsCachable() bool {
 	return output.Status >= 200 && output.Status < 300 || output.Status == 304
 }
 
 // IsEmpty returns boolean of if this request is empty.
 // HTTP 201，204 and 304 means empty.
-func (output *BeegoOutput) IsEmpty() bool {
+func (output *MelonOutput) IsEmpty() bool {
 	return output.Status == 201 || output.Status == 204 || output.Status == 304
 }
 
 // IsOk returns boolean of if this request was ok.
 // HTTP 200 means ok.
-func (output *BeegoOutput) IsOk() bool {
+func (output *MelonOutput) IsOk() bool {
 	return output.Status == 200
 }
 
 // IsSuccessful returns boolean of this request was successful.
 // HTTP 2xx means ok.
-func (output *BeegoOutput) IsSuccessful() bool {
+func (output *MelonOutput) IsSuccessful() bool {
 	return output.Status >= 200 && output.Status < 300
 }
 
 // IsRedirect returns boolean of if this request is redirected.
 // HTTP 301,302,307 means redirection.
-func (output *BeegoOutput) IsRedirect() bool {
+func (output *MelonOutput) IsRedirect() bool {
 	return output.Status == 301 || output.Status == 302 || output.Status == 303 || output.Status == 307
 }
 
 // IsForbidden returns boolean of if this request is forbidden.
 // HTTP 403 means forbidden.
-func (output *BeegoOutput) IsForbidden() bool {
+func (output *MelonOutput) IsForbidden() bool {
 	return output.Status == 403
 }
 
 // IsNotFound returns boolean of if this request is not found.
 // HTTP 404 means not found.
-func (output *BeegoOutput) IsNotFound() bool {
+func (output *MelonOutput) IsNotFound() bool {
 	return output.Status == 404
 }
 
 // IsClientError returns boolean of if this request client sends error data.
 // HTTP 4xx means client error.
-func (output *BeegoOutput) IsClientError() bool {
+func (output *MelonOutput) IsClientError() bool {
 	return output.Status >= 400 && output.Status < 500
 }
 
 // IsServerError returns boolean of if this server handler errors.
 // HTTP 5xx means server internal error.
-func (output *BeegoOutput) IsServerError() bool {
+func (output *MelonOutput) IsServerError() bool {
 	return output.Status >= 500 && output.Status < 600
 }
 
@@ -424,6 +424,6 @@ func stringsToJSON(str string) string {
 }
 
 // Session sets session item value with given key.
-func (output *BeegoOutput) Session(name interface{}, value interface{}) {
+func (output *MelonOutput) Session(name interface{}, value interface{}) {
 	output.Context.Input.CruSession.Set(nil, name, value)
 }

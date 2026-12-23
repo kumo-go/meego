@@ -34,7 +34,7 @@ var levelNames = [...]string{"emergency", "alert", "critical", "error", "warning
 // Init file logger with json config.
 // jsonConfig like:
 //	{
-//	"filename":"logs/beego.log",
+//	"filename":"logs/melon.log",
 //	"maxLines":0,
 //	"maxsize":0,
 //	"daily":true,

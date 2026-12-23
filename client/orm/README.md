@@ -1,4 +1,4 @@
-# beego orm
+# melon orm
 
 [![Build Status](https://drone.io/github.com/kumo-go/melon/status.png)](https://drone.io/github.com/kumo-go/melon/latest)
 

@@ -88,6 +88,12 @@ func registerTemplate() error {
 		}
 		return err
 	}
+	if err := buildRegisteredViewPaths(); err != nil {
+		if BConfig.RunMode == conf.DEV {
+			logs.Warn(err)
+		}
+		return err
+	}
 	return nil
 }
 

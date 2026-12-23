@@ -4,14 +4,14 @@ context of a http request.
 
 # Usage
 
-In your beego.Controller:
+In your melon.Controller:
 
 	package controllers
 
 	import "github.com/kumo-go/melon/core/utils/pagination"
 
 	type PostsController struct {
-	  beego.Controller
+	  melon.Controller
 	}
 
 	func (this *PostsController) ListAllPosts() {

@@ -34,7 +34,7 @@ func NewMockResponseFilter() *MockResponseFilter {
 }
 
 func (m *MockResponseFilter) FilterChain(next httplib.Filter) httplib.Filter {
-	return func(ctx context.Context, req *httplib.BeegoHTTPRequest) (*http.Response, error) {
+	return func(ctx context.Context, req *httplib.MelonHTTPRequest) (*http.Response, error) {
 		ms := mockFromCtx(ctx)
 		ms = append(ms, m.ms...)
 		for _, mock := range ms {

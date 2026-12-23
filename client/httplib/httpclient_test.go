@@ -30,7 +30,7 @@ import (
 )
 
 func TestNewClient(t *testing.T) {
-	client, err := NewClient("test1", "http://beego.vip", WithEnableCookie(true))
+	client, err := NewClient("test1", "http://vip.kumose.cc", WithEnableCookie(true))
 	assert.NoError(t, err)
 	assert.NotNil(t, client)
 	assert.Equal(t, true, client.Setting.EnableCookie)
@@ -151,7 +151,7 @@ func TestClient(t *testing.T) {
 
 func (c *ClientTestSuite) TestClientHandleCarrier() {
 	t := c.T()
-	v := "beego"
+	v := "melon"
 	client, err := NewClient("test", "http://localhost:8080/",
 		WithUserAgent(v))
 	require.NoError(t, err)

@@ -23,8 +23,8 @@
 //
 //	func main(){
 //		// mediate the access for every request
-//		beego.InsertFilter("*", beego.BeforeRouter, authz.NewAuthorizer(casbin.NewEnforcer("authz_model.conf", "authz_policy.csv")))
-//		beego.Run()
+//		melon.InsertFilter("*", melon.BeforeRouter, authz.NewAuthorizer(casbin.NewEnforcer("authz_model.conf", "authz_policy.csv")))
+//		melon.Run()
 //	}
 //
 // Advanced Usage:
@@ -34,8 +34,8 @@
 //		e.AddRoleForUser("alice", "admin")
 //		e.AddPolicy(...)
 //
-//		beego.InsertFilter("*", beego.BeforeRouter, authz.NewAuthorizer(e))
-//		beego.Run()
+//		melon.InsertFilter("*", melon.BeforeRouter, authz.NewAuthorizer(e))
+//		melon.Run()
 //	}
 package authz
 

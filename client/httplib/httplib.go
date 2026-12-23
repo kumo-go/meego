@@ -17,7 +17,7 @@
 //
 // import "github.com/kumo-go/melon/client/httplib"
 //
-//	b := httplib.Post("http://beego.vip/")
+//	b := httplib.Post("http://vip.kumose.cc/")
 //	b.Param("username","astaxie")
 //	b.Param("password","123456")
 //	b.PostFile("uploadfile1", "httplib.pdf")
@@ -57,25 +57,25 @@ import (
 const contentTypeKey = "Content-Type"
 
 // it will be the last filter and execute request.Do
-var doRequestFilter = func(ctx context.Context, req *BeegoHTTPRequest) (*http.Response, error) {
+var doRequestFilter = func(ctx context.Context, req *MelonHTTPRequest) (*http.Response, error) {
 	return req.doRequest(ctx)
 }
 
-// NewBeegoRequest returns *BeegoHttpRequest with specific method
+// NewMelonRequest returns *MelonHttpRequest with specific method
 // TODO add error as return value
 // I think if we don't return error
 // users are hard to check whether we create Meego request successfully
-func NewBeegoRequest(rawurl, method string) *BeegoHTTPRequest {
-	return NewBeegoRequestWithCtx(context.Background(), rawurl, method)
+func NewMelonRequest(rawurl, method string) *MelonHTTPRequest {
+	return NewMelonRequestWithCtx(context.Background(), rawurl, method)
 }
 
-// NewBeegoRequestWithCtx returns a new BeegoHTTPRequest given a method, URL
-func NewBeegoRequestWithCtx(ctx context.Context, rawurl, method string) *BeegoHTTPRequest {
+// NewMelonRequestWithCtx returns a new MelonHTTPRequest given a method, URL
+func NewMelonRequestWithCtx(ctx context.Context, rawurl, method string) *MelonHTTPRequest {
 	req, err := http.NewRequestWithContext(ctx, method, rawurl, nil)
 	if err != nil {
 		logs.Error("%+v", berror.Wrapf(err, InvalidURLOrMethod, "invalid raw url or method: %s %s", rawurl, method))
 	}
-	return &BeegoHTTPRequest{
+	return &MelonHTTPRequest{
 		url:     rawurl,
 		req:     req,
 		params:  map[string][]string{},
@@ -88,38 +88,38 @@ func NewBeegoRequestWithCtx(ctx context.Context, rawurl, method string) *BeegoHT
 	}
 }
 
-// Get returns *BeegoHttpRequest with GET method.
-func Get(url string) *BeegoHTTPRequest {
-	return NewBeegoRequest(url, "GET")
+// Get returns *MelonHttpRequest with GET method.
+func Get(url string) *MelonHTTPRequest {
+	return NewMelonRequest(url, "GET")
 }
 
-// Post returns *BeegoHttpRequest with POST method.
-func Post(url string) *BeegoHTTPRequest {
-	return NewBeegoRequest(url, "POST")
+// Post returns *MelonHttpRequest with POST method.
+func Post(url string) *MelonHTTPRequest {
+	return NewMelonRequest(url, "POST")
 }
 
-// Put returns *BeegoHttpRequest with PUT method.
-func Put(url string) *BeegoHTTPRequest {
-	return NewBeegoRequest(url, "PUT")
+// Put returns *MelonHttpRequest with PUT method.
+func Put(url string) *MelonHTTPRequest {
+	return NewMelonRequest(url, "PUT")
 }
 
-// Delete returns *BeegoHttpRequest DELETE method.
-func Delete(url string) *BeegoHTTPRequest {
-	return NewBeegoRequest(url, "DELETE")
+// Delete returns *MelonHttpRequest DELETE method.
+func Delete(url string) *MelonHTTPRequest {
+	return NewMelonRequest(url, "DELETE")
 }
 
-// Head returns *BeegoHttpRequest with HEAD method.
-func Head(url string) *BeegoHTTPRequest {
-	return NewBeegoRequest(url, "HEAD")
+// Head returns *MelonHttpRequest with HEAD method.
+func Head(url string) *MelonHTTPRequest {
+	return NewMelonRequest(url, "HEAD")
 }
 
-// BeegoHTTPRequest provides more useful methods than http.Request for requesting an url.
-type BeegoHTTPRequest struct {
+// MelonHTTPRequest provides more useful methods than http.Request for requesting an url.
+type MelonHTTPRequest struct {
 	url     string
 	req     *http.Request
 	params  map[string][]string
 	files   map[string]string
-	setting BeegoHTTPSettings
+	setting MelonHTTPSettings
 	resp    *http.Response
 	// body the response body, not the request body
 	body []byte
@@ -128,30 +128,30 @@ type BeegoHTTPRequest struct {
 }
 
 // GetRequest returns the request object
-func (b *BeegoHTTPRequest) GetRequest() *http.Request {
+func (b *MelonHTTPRequest) GetRequest() *http.Request {
 	return b.req
 }
 
 // Setting changes request settings
-func (b *BeegoHTTPRequest) Setting(setting BeegoHTTPSettings) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) Setting(setting MelonHTTPSettings) *MelonHTTPRequest {
 	b.setting = setting
 	return b
 }
 
 // SetBasicAuth sets the request's Authorization header to use HTTP Basic Authentication with the provided username and password.
-func (b *BeegoHTTPRequest) SetBasicAuth(username, password string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetBasicAuth(username, password string) *MelonHTTPRequest {
 	b.req.SetBasicAuth(username, password)
 	return b
 }
 
 // SetEnableCookie sets enable/disable cookiejar
-func (b *BeegoHTTPRequest) SetEnableCookie(enable bool) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetEnableCookie(enable bool) *MelonHTTPRequest {
 	b.setting.EnableCookie = enable
 	return b
 }
 
 // SetUserAgent sets User-Agent header field
-func (b *BeegoHTTPRequest) SetUserAgent(useragent string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetUserAgent(useragent string) *MelonHTTPRequest {
 	b.setting.UserAgent = useragent
 	return b
 }
@@ -160,45 +160,45 @@ func (b *BeegoHTTPRequest) SetUserAgent(useragent string) *BeegoHTTPRequest {
 // default is 0 (never retry)
 // -1 retry indefinitely (forever)
 // Other numbers specify the exact retry amount
-func (b *BeegoHTTPRequest) Retries(times int) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) Retries(times int) *MelonHTTPRequest {
 	b.setting.Retries = times
 	return b
 }
 
 // RetryDelay sets the time to sleep between reconnection attempts
-func (b *BeegoHTTPRequest) RetryDelay(delay time.Duration) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) RetryDelay(delay time.Duration) *MelonHTTPRequest {
 	b.setting.RetryDelay = delay
 	return b
 }
 
-// SetTimeout sets connect time out and read-write time out for BeegoRequest.
-func (b *BeegoHTTPRequest) SetTimeout(connectTimeout, readWriteTimeout time.Duration) *BeegoHTTPRequest {
+// SetTimeout sets connect time out and read-write time out for MelonRequest.
+func (b *MelonHTTPRequest) SetTimeout(connectTimeout, readWriteTimeout time.Duration) *MelonHTTPRequest {
 	b.setting.ConnectTimeout = connectTimeout
 	b.setting.ReadWriteTimeout = readWriteTimeout
 	return b
 }
 
 // SetTLSClientConfig sets TLS connection configuration if visiting HTTPS url.
-func (b *BeegoHTTPRequest) SetTLSClientConfig(config *tls.Config) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetTLSClientConfig(config *tls.Config) *MelonHTTPRequest {
 	b.setting.TLSClientConfig = config
 	return b
 }
 
 // Header adds header item string in request.
-func (b *BeegoHTTPRequest) Header(key, value string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) Header(key, value string) *MelonHTTPRequest {
 	b.req.Header.Set(key, value)
 	return b
 }
 
 // SetHost set the request host
-func (b *BeegoHTTPRequest) SetHost(host string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetHost(host string) *MelonHTTPRequest {
 	b.req.Host = host
 	return b
 }
 
 // SetProtocolVersion sets the protocol version for incoming requests.
 // Client requests always use HTTP/1.1
-func (b *BeegoHTTPRequest) SetProtocolVersion(vers string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetProtocolVersion(vers string) *MelonHTTPRequest {
 	if vers == "" {
 		vers = "HTTP/1.1"
 	}
@@ -215,13 +215,13 @@ func (b *BeegoHTTPRequest) SetProtocolVersion(vers string) *BeegoHTTPRequest {
 }
 
 // SetCookie adds a cookie to the request.
-func (b *BeegoHTTPRequest) SetCookie(cookie *http.Cookie) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetCookie(cookie *http.Cookie) *MelonHTTPRequest {
 	b.req.Header.Add("Cookie", cookie.String())
 	return b
 }
 
 // SetTransport sets the transport field
-func (b *BeegoHTTPRequest) SetTransport(transport http.RoundTripper) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetTransport(transport http.RoundTripper) *MelonHTTPRequest {
 	b.setting.Transport = transport
 	return b
 }
@@ -233,7 +233,7 @@ func (b *BeegoHTTPRequest) SetTransport(transport http.RoundTripper) *BeegoHTTPR
 //		u, _ := url.ParseRequestURI("http://127.0.0.1:8118")
 //		return u, nil
 //	}
-func (b *BeegoHTTPRequest) SetProxy(proxy func(*http.Request) (*url.URL, error)) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetProxy(proxy func(*http.Request) (*url.URL, error)) *MelonHTTPRequest {
 	b.setting.Proxy = proxy
 	return b
 }
@@ -242,32 +242,32 @@ func (b *BeegoHTTPRequest) SetProxy(proxy func(*http.Request) (*url.URL, error))
 //
 // If CheckRedirect is nil, the Client uses its default policy,
 // which is to stop after 10 consecutive requests.
-func (b *BeegoHTTPRequest) SetCheckRedirect(redirect func(req *http.Request, via []*http.Request) error) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetCheckRedirect(redirect func(req *http.Request, via []*http.Request) error) *MelonHTTPRequest {
 	b.setting.CheckRedirect = redirect
 	return b
 }
 
 // SetFilters will use the filter as the invocation filters
-func (b *BeegoHTTPRequest) SetFilters(fcs ...FilterChain) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetFilters(fcs ...FilterChain) *MelonHTTPRequest {
 	b.setting.FilterChains = fcs
 	return b
 }
 
 // AddFilters adds filter
-func (b *BeegoHTTPRequest) AddFilters(fcs ...FilterChain) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) AddFilters(fcs ...FilterChain) *MelonHTTPRequest {
 	b.setting.FilterChains = append(b.setting.FilterChains, fcs...)
 	return b
 }
 
 // SetEscapeHTML is used to set the flag whether escape HTML special characters during processing
-func (b *BeegoHTTPRequest) SetEscapeHTML(isEscape bool) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) SetEscapeHTML(isEscape bool) *MelonHTTPRequest {
 	b.setting.EscapeHTML = isEscape
 	return b
 }
 
 // Param adds query param in to request.
 // params build query string as ?key1=value1&key2=value2...
-func (b *BeegoHTTPRequest) Param(key, value string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) Param(key, value string) *MelonHTTPRequest {
 	if param, ok := b.params[key]; ok {
 		b.params[key] = append(param, value)
 	} else {
@@ -277,7 +277,7 @@ func (b *BeegoHTTPRequest) Param(key, value string) *BeegoHTTPRequest {
 }
 
 // PostFile adds a post file to the request
-func (b *BeegoHTTPRequest) PostFile(formname, filename string) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) PostFile(formname, filename string) *MelonHTTPRequest {
 	b.files[formname] = filename
 	return b
 }
@@ -285,7 +285,7 @@ func (b *BeegoHTTPRequest) PostFile(formname, filename string) *BeegoHTTPRequest
 // Body adds request raw body.
 // Supports string and []byte.
 // TODO return error if data is invalid
-func (b *BeegoHTTPRequest) Body(data interface{}) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) Body(data interface{}) *MelonHTTPRequest {
 	switch t := data.(type) {
 	case string:
 		b.reqBody([]byte(t))
@@ -297,7 +297,7 @@ func (b *BeegoHTTPRequest) Body(data interface{}) *BeegoHTTPRequest {
 	return b
 }
 
-func (b *BeegoHTTPRequest) reqBody(data []byte) *BeegoHTTPRequest {
+func (b *MelonHTTPRequest) reqBody(data []byte) *MelonHTTPRequest {
 	body := io.NopCloser(bytes.NewReader(data))
 	b.req.Body = body
 	b.req.GetBody = func() (io.ReadCloser, error) {
@@ -311,7 +311,7 @@ func (b *BeegoHTTPRequest) reqBody(data []byte) *BeegoHTTPRequest {
 }
 
 // XMLBody adds the request raw body encoded in XML.
-func (b *BeegoHTTPRequest) XMLBody(obj interface{}) (*BeegoHTTPRequest, error) {
+func (b *MelonHTTPRequest) XMLBody(obj interface{}) (*MelonHTTPRequest, error) {
 	if b.req.Body == nil && obj != nil {
 		byts, err := xml.Marshal(obj)
 		if err != nil {
@@ -324,7 +324,7 @@ func (b *BeegoHTTPRequest) XMLBody(obj interface{}) (*BeegoHTTPRequest, error) {
 }
 
 // YAMLBody adds the request raw body encoded in YAML.
-func (b *BeegoHTTPRequest) YAMLBody(obj interface{}) (*BeegoHTTPRequest, error) {
+func (b *MelonHTTPRequest) YAMLBody(obj interface{}) (*MelonHTTPRequest, error) {
 	if b.req.Body == nil && obj != nil {
 		byts, err := yaml.Marshal(obj)
 		if err != nil {
@@ -337,7 +337,7 @@ func (b *BeegoHTTPRequest) YAMLBody(obj interface{}) (*BeegoHTTPRequest, error) 
 }
 
 // JSONBody adds the request raw body encoded in JSON.
-func (b *BeegoHTTPRequest) JSONBody(obj interface{}) (*BeegoHTTPRequest, error) {
+func (b *MelonHTTPRequest) JSONBody(obj interface{}) (*MelonHTTPRequest, error) {
 	if b.req.Body == nil && obj != nil {
 		byts, err := b.JSONMarshal(obj)
 		if err != nil {
@@ -349,7 +349,7 @@ func (b *BeegoHTTPRequest) JSONBody(obj interface{}) (*BeegoHTTPRequest, error) 
 	return b, nil
 }
 
-func (b *BeegoHTTPRequest) JSONMarshal(obj interface{}) ([]byte, error) {
+func (b *MelonHTTPRequest) JSONMarshal(obj interface{}) ([]byte, error) {
 	bf := bytes.NewBuffer([]byte{})
 	jsonEncoder := json.NewEncoder(bf)
 	jsonEncoder.SetEscapeHTML(b.setting.EscapeHTML)
@@ -360,7 +360,7 @@ func (b *BeegoHTTPRequest) JSONMarshal(obj interface{}) ([]byte, error) {
 	return bf.Bytes(), nil
 }
 
-func (b *BeegoHTTPRequest) buildURL(paramBody string) {
+func (b *MelonHTTPRequest) buildURL(paramBody string) {
 	// build GET url with query string
 	if b.req.Method == "GET" && len(paramBody) > 0 {
 		if strings.Contains(b.url, "?") {
@@ -387,7 +387,7 @@ func (b *BeegoHTTPRequest) buildURL(paramBody string) {
 	}
 }
 
-func (b *BeegoHTTPRequest) handleFiles() {
+func (b *MelonHTTPRequest) handleFiles() {
 	pr, pw := io.Pipe()
 	bodyWriter := multipart.NewWriter(pw)
 	go func() {
@@ -407,7 +407,7 @@ func (b *BeegoHTTPRequest) handleFiles() {
 	b.Header("Transfer-Encoding", "chunked")
 }
 
-func (*BeegoHTTPRequest) handleFileToBody(bodyWriter *multipart.Writer, formname string, filename string) {
+func (*MelonHTTPRequest) handleFileToBody(bodyWriter *multipart.Writer, formname string, filename string) {
 	fileWriter, err := bodyWriter.CreateFormFile(formname, filename)
 	const errFmt = "Httplib: %+v"
 	if err != nil {
@@ -429,7 +429,7 @@ func (*BeegoHTTPRequest) handleFileToBody(bodyWriter *multipart.Writer, formname
 	}
 }
 
-func (b *BeegoHTTPRequest) getResponse() (*http.Response, error) {
+func (b *MelonHTTPRequest) getResponse() (*http.Response, error) {
 	if b.resp.StatusCode != 0 {
 		return b.resp, nil
 	}
@@ -442,7 +442,7 @@ func (b *BeegoHTTPRequest) getResponse() (*http.Response, error) {
 }
 
 // DoRequest executes client.Do
-func (b *BeegoHTTPRequest) DoRequest() (resp *http.Response, err error) {
+func (b *MelonHTTPRequest) DoRequest() (resp *http.Response, err error) {
 	root := doRequestFilter
 	if len(b.setting.FilterChains) > 0 {
 		for i := len(b.setting.FilterChains) - 1; i >= 0; i-- {
@@ -452,8 +452,8 @@ func (b *BeegoHTTPRequest) DoRequest() (resp *http.Response, err error) {
 	return root(b.req.Context(), b)
 }
 
-// Deprecated: please use NewBeegoRequestWithContext
-func (b *BeegoHTTPRequest) DoRequestWithCtx(ctx context.Context) (resp *http.Response, err error) {
+// Deprecated: please use NewMelonRequestWithContext
+func (b *MelonHTTPRequest) DoRequestWithCtx(ctx context.Context) (resp *http.Response, err error) {
 	root := doRequestFilter
 	if len(b.setting.FilterChains) > 0 {
 		for i := len(b.setting.FilterChains) - 1; i >= 0; i-- {
@@ -463,7 +463,7 @@ func (b *BeegoHTTPRequest) DoRequestWithCtx(ctx context.Context) (resp *http.Res
 	return root(ctx, b)
 }
 
-func (b *BeegoHTTPRequest) doRequest(_ context.Context) (*http.Response, error) {
+func (b *MelonHTTPRequest) doRequest(_ context.Context) (*http.Response, error) {
 	paramBody := b.buildParamBody()
 
 	b.buildURL(paramBody)
@@ -494,7 +494,7 @@ func (b *BeegoHTTPRequest) doRequest(_ context.Context) (*http.Response, error) 
 	return b.sendRequest(client)
 }
 
-func (b *BeegoHTTPRequest) sendRequest(client *http.Client) (resp *http.Response, err error) {
+func (b *MelonHTTPRequest) sendRequest(client *http.Client) (resp *http.Response, err error) {
 	// retries default value is 0, it will run once.
 	// retries equal to -1, it will run forever until success
 	// retries is set, it will retry fixed times.
@@ -510,7 +510,7 @@ func (b *BeegoHTTPRequest) sendRequest(client *http.Client) (resp *http.Response
 	return nil, berror.Wrap(err, SendRequestFailed, "sending request fail")
 }
 
-func (b *BeegoHTTPRequest) buildCookieJar() http.CookieJar {
+func (b *MelonHTTPRequest) buildCookieJar() http.CookieJar {
 	var jar http.CookieJar
 	if b.setting.EnableCookie {
 		if defaultCookieJar == nil {
@@ -521,7 +521,7 @@ func (b *BeegoHTTPRequest) buildCookieJar() http.CookieJar {
 	return jar
 }
 
-func (b *BeegoHTTPRequest) buildTrans() http.RoundTripper {
+func (b *MelonHTTPRequest) buildTrans() http.RoundTripper {
 	trans := b.setting.Transport
 
 	if trans == nil {
@@ -547,7 +547,7 @@ func (b *BeegoHTTPRequest) buildTrans() http.RoundTripper {
 	return trans
 }
 
-func (b *BeegoHTTPRequest) buildParamBody() string {
+func (b *MelonHTTPRequest) buildParamBody() string {
 	var paramBody string
 	if len(b.params) > 0 {
 		var buf bytes.Buffer
@@ -567,7 +567,7 @@ func (b *BeegoHTTPRequest) buildParamBody() string {
 
 // String returns the body string in response.
 // Calls Response inner.
-func (b *BeegoHTTPRequest) String() (string, error) {
+func (b *MelonHTTPRequest) String() (string, error) {
 	data, err := b.Bytes()
 	if err != nil {
 		return "", err
@@ -578,7 +578,7 @@ func (b *BeegoHTTPRequest) String() (string, error) {
 
 // Bytes returns the body []byte in response.
 // Calls Response inner.
-func (b *BeegoHTTPRequest) Bytes() ([]byte, error) {
+func (b *MelonHTTPRequest) Bytes() ([]byte, error) {
 	if b.body != nil {
 		return b.body, nil
 	}
@@ -604,7 +604,7 @@ func (b *BeegoHTTPRequest) Bytes() ([]byte, error) {
 
 // ToFile saves the body data in response to one file.
 // Calls Response inner.
-func (b *BeegoHTTPRequest) ToFile(filename string) error {
+func (b *MelonHTTPRequest) ToFile(filename string) error {
 	resp, err := b.getResponse()
 	if err != nil {
 		return err
@@ -644,7 +644,7 @@ func pathExistAndMkdir(filename string) (err error) {
 
 // ToJSON returns the map that marshals from the body bytes as json in response.
 // Calls Response inner.
-func (b *BeegoHTTPRequest) ToJSON(v interface{}) error {
+func (b *MelonHTTPRequest) ToJSON(v interface{}) error {
 	data, err := b.Bytes()
 	if err != nil {
 		return err
@@ -655,7 +655,7 @@ func (b *BeegoHTTPRequest) ToJSON(v interface{}) error {
 
 // ToXML returns the map that marshals from the body bytes as xml in response .
 // Calls Response inner.
-func (b *BeegoHTTPRequest) ToXML(v interface{}) error {
+func (b *MelonHTTPRequest) ToXML(v interface{}) error {
 	data, err := b.Bytes()
 	if err != nil {
 		return err
@@ -666,7 +666,7 @@ func (b *BeegoHTTPRequest) ToXML(v interface{}) error {
 
 // ToYAML returns the map that marshals from the body bytes as yaml in response .
 // Calls Response inner.
-func (b *BeegoHTTPRequest) ToYAML(v interface{}) error {
+func (b *MelonHTTPRequest) ToYAML(v interface{}) error {
 	data, err := b.Bytes()
 	if err != nil {
 		return err
@@ -679,7 +679,7 @@ func (b *BeegoHTTPRequest) ToYAML(v interface{}) error {
 // Calls Response inner.
 // If response header contain Content-Type, func will call ToJSON\ToXML\ToYAML.
 // Else it will try to parse body as json\yaml\xml, If all attempts fail, an error will be returned
-func (b *BeegoHTTPRequest) ToValue(value interface{}) error {
+func (b *MelonHTTPRequest) ToValue(value interface{}) error {
 	if value == nil {
 		return nil
 	}
@@ -710,7 +710,7 @@ func (b *BeegoHTTPRequest) ToValue(value interface{}) error {
 }
 
 // Response executes request client gets response manually.
-func (b *BeegoHTTPRequest) Response() (*http.Response, error) {
+func (b *MelonHTTPRequest) Response() (*http.Response, error) {
 	return b.getResponse()
 }
 

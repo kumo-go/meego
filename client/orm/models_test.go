@@ -543,7 +543,7 @@ var helpinfo = `need driver and source!
 
 func TestMain(m *testing.M) {
 	if !testutil.IntegrationEnabled() {
-		fmt.Println("orm tests skipped; set MEEGO_INTEGRATION=1 to enable")
+		fmt.Println("orm tests skipped; set MELON_INTEGRATION=1 to enable")
 		os.Exit(0)
 	}
 	os.Exit(m.Run())

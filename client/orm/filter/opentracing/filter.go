@@ -56,7 +56,7 @@ func (builder *FilterChainBuilder) buildSpan(span opentracing.Span, ctx context.
 	span.SetTag("orm.insideTx", inv.InsideTx)
 	span.SetTag("orm.txName", ctx.Value(orm.TxNameKey))
 	span.SetTag("span.kind", "client")
-	span.SetTag("component", "beego")
+	span.SetTag("component", "melon")
 
 	if builder.CustomSpanFunc != nil {
 		builder.CustomSpanFunc(span, ctx, inv)

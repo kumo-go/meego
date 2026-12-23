@@ -6,14 +6,14 @@ import (
 )
 
 func TestSignature(t *testing.T) {
-	appsecret := "beego secret"
+	appsecret := "melon secret"
 	method := "GET"
 	RequestURL := "http://localhost/test/url"
 	params := make(url.Values)
 	params.Add("arg1", "hello")
-	params.Add("arg2", "beego")
+	params.Add("arg2", "melon")
 
-	signature := "mFdpvLh48ca4mDVEItE9++AKKQ/IVca7O/ZyyB8hR58="
+	signature := "tsYeKz+xQQ7hX6s6+9DycLWQHGZpgprFNw+M0q8jhG8="
 	if Signature(appsecret, method, params, RequestURL) != signature {
 		t.Error("Signature error")
 	}

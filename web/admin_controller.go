@@ -199,7 +199,7 @@ func (a *adminController) QpsIndex() {
 	writeTemplate(a.Ctx.ResponseWriter, data, qpsTpl, defaultScriptsTpl)
 }
 
-// ListConf is the http.Handler of displaying all beego configuration values as key/value pair.
+// ListConf is the http.Handler of displaying all melon configuration values as key/value pair.
 // it's registered with url pattern "/listconf" in admin module.
 func (a *adminController) ListConf() {
 	rw := a.Ctx.ResponseWriter
@@ -216,7 +216,7 @@ func (a *adminController) ListConf() {
 	case "conf":
 		m := make(M)
 		list("BConfig", BConfig, m)
-		m["appConfigPath"] = template.HTMLEscapeString(appConfigPath)
+		m["appConfigPath"] = template.HTMLEscapeString(AppConfigPath)
 		m["appConfigProvider"] = template.HTMLEscapeString(appConfigProvider)
 		tmpl := template.Must(template.New("dashboard").Parse(dashboardTpl))
 		tmpl = template.Must(tmpl.Parse(configTpl))
@@ -227,7 +227,7 @@ func (a *adminController) ListConf() {
 		tmpl.Execute(rw, data)
 
 	case "router":
-		content := BeeApp.PrintTree()
+		content := MelonApp().PrintTree()
 		content["Fields"] = []string{
 			"Router Pattern",
 			"Methods",
@@ -244,7 +244,7 @@ func (a *adminController) ListConf() {
 			},
 		}
 
-		filterTypeData := BeeApp.reportFilter()
+		filterTypeData := MelonApp().reportFilter()
 
 		filterTypes := make([]string, 0, len(filterTypeData))
 		for k := range filterTypeData {
@@ -289,5 +289,5 @@ func buildHealthCheckResponseList(healthCheckResults *[][]string) []map[string]i
 // PrintTree print all routers
 // Deprecated using BeeApp directly
 func PrintTree() M {
-	return BeeApp.PrintTree()
+	return MelonApp().PrintTree()
 }

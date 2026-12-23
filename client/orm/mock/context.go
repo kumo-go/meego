@@ -22,7 +22,7 @@ import (
 
 type mockCtxKeyType string
 
-const mockCtxKey = mockCtxKeyType("beego-orm-mock")
+const mockCtxKey = mockCtxKeyType("melon-orm-mock")
 
 func CtxWithMock(ctx context.Context, mock ...*Mock) context.Context {
 	return context.WithValue(ctx, mockCtxKey, mock)

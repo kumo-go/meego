@@ -1,5 +1,5 @@
 # Integration tests
-MEEGO_INTEGRATION=0
+MELON_INTEGRATION=0
 
 # Memcached
 MEMCACHE_ADDR=127.0.0.1:11211
@@ -10,3 +10,6 @@ SSDB_ADDR=127.0.0.1:8888
 # ORM
 ORM_DRIVER=sqlite3
 ORM_SOURCE=file:meego_test?mode=memory
+
+# for lz4
+CGO_ENABLED=1

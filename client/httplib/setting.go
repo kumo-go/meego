@@ -23,8 +23,8 @@ import (
 	"time"
 )
 
-// BeegoHTTPSettings is the http.Client setting
-type BeegoHTTPSettings struct {
+// MelonHTTPSettings is the http.Client setting
+type MelonHTTPSettings struct {
 	UserAgent        string
 	ConnectTimeout   time.Duration
 	ReadWriteTimeout time.Duration
@@ -50,19 +50,19 @@ func createDefaultCookie() {
 // SetDefaultSetting overwrites default settings
 // Keep in mind that when you invoke the SetDefaultSetting
 // some methods invoked before SetDefaultSetting
-func SetDefaultSetting(setting BeegoHTTPSettings) {
+func SetDefaultSetting(setting MelonHTTPSettings) {
 	settingMutex.Lock()
 	defer settingMutex.Unlock()
 	defaultSetting = setting
 }
 
 // GetDefaultSetting return current default setting
-func GetDefaultSetting() BeegoHTTPSettings {
+func GetDefaultSetting() MelonHTTPSettings {
 	return defaultSetting
 }
 
-var defaultSetting = BeegoHTTPSettings{
-	UserAgent:        "beegoServer",
+var defaultSetting = MelonHTTPSettings{
+	UserAgent:        "melonServer",
 	ConnectTimeout:   60 * time.Second,
 	ReadWriteTimeout: 60 * time.Second,
 	Gzip:             true,

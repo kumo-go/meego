@@ -24,8 +24,8 @@ import (
 	"github.com/kumo-go/melon/core/logs"
 )
 
-// BeeAdminApp is the default adminApp used by admin module.
-var beeAdminApp *adminApp
+// melonAdminApp is the default adminApp used by admin module.
+var melonAdminApp *adminApp
 
 // FilterMonitorFunc is default monitor filter when admin module is enable.
 // if this func returns, admin module records qps for this request by condition of this function logic.
@@ -43,7 +43,7 @@ var beeAdminApp *adminApp
 //	 	}
 //	 	return true
 //	}
-//	beego.FilterMonitorFunc = MyFilterMonitor.
+//	melon.FilterMonitorFunc = MyFilterMonitor.
 var FilterMonitorFunc func(string, string, time.Duration, string, int) bool
 
 func init() {
@@ -77,7 +77,7 @@ func writeJSON(rw http.ResponseWriter, jsonData []byte) {
 	rw.Write(jsonData)
 }
 
-// adminApp is an http.HandlerFunc map used as beeAdminApp.
+// adminApp is an http.HandlerFunc map used as melonAdminApp.
 type adminApp struct {
 	*HttpServer
 }
@@ -105,19 +105,17 @@ func registerAdmin() error {
 		adminCfg := *BConfig
 		adminCfg.Listen.EnableHTTPS = false
 		adminCfg.Listen.EnableMutualHTTPS = false
-		beeAdminApp = &adminApp{
+		melonAdminApp = &adminApp{
 			HttpServer: NewHttpServerWithCfg(&adminCfg),
 		}
 		// keep in mind that all data should be html escaped to avoid XSS attack
-		beeAdminApp.Router("/", c, "get:AdminIndex")
-		beeAdminApp.Router("/qps", c, "get:QpsIndex")
-		beeAdminApp.Router("/prof", c, "get:ProfIndex")
-		beeAdminApp.Router("/healthcheck", c, "get:Healthcheck")
-		beeAdminApp.Router("/task", c, "get:TaskStatus")
-		beeAdminApp.Router("/listconf", c, "get:ListConf")
-		beeAdminApp.Router("/metrics", c, "get:PrometheusMetrics")
-
-		go beeAdminApp.Run()
+		melonAdminApp.Router("/", c, "get:AdminIndex")
+		melonAdminApp.Router("/qps", c, "get:QpsIndex")
+		melonAdminApp.Router("/prof", c, "get:ProfIndex")
+		melonAdminApp.Router("/healthcheck", c, "get:Healthcheck")
+		melonAdminApp.Router("/task", c, "get:TaskStatus")
+		melonAdminApp.Router("/listconf", c, "get:ListConf")
+		melonAdminApp.Router("/metrics", c, "get:PrometheusMetrics")
 	}
 	return nil
 }

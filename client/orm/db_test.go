@@ -693,7 +693,7 @@ func TestDbBase_InsertOrUpdateSQL(t *testing.T) {
 				"`score`=`score`+1",
 			},
 
-			wantErr: errors.New("`sqlite3` nonsupport InsertOrUpdate in beego"),
+			wantErr: errors.New("`sqlite3` nonsupport InsertOrUpdate in melon"),
 			wantValues: []interface{}{
 				"test_name",
 				18,

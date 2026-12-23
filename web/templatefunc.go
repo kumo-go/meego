@@ -274,7 +274,7 @@ func Htmlunquote(text string) string {
 //		/login?next=/
 //		/user/John%20Doe
 func URLFor(endpoint string, values ...interface{}) string {
-	return BeeApp.Handlers.URLFor(endpoint, values...)
+	return MelonApp().Handlers.URLFor(endpoint, values...)
 }
 
 // AssetsJs returns script tag with src string.

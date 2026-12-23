@@ -31,7 +31,7 @@ const unsetConfig = "unsetConfigMagicString"
 var GlobalBBackGroupConf = unsetConfig
 
 // GlobalEnvPrefix is the environment variable prefix. The caller sets it.
-var GlobalEnvPrefix = "MEEGO"
+var GlobalEnvPrefix = "MELON"
 
 //go:embed meego.toml
 var defaultTOML string

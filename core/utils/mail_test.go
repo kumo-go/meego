@@ -33,9 +33,9 @@ func TestMail(t *testing.T) {
 	}
 	mail.To = []string{"xiemengjun@gmail.com"}
 	mail.From = "astaxie@gmail.com"
-	mail.Subject = "hi, just from beego!"
+	mail.Subject = "hi, just from melon!"
 	mail.Text = "Text Body is, of course, supported!"
 	mail.HTML = "<h1>Fancy Html is supported, too!</h1>"
-	mail.AttachFile("/Users/astaxie/github/beego/beego.go")
+	mail.AttachFile("/Users/astaxie/github/melon/melon.go")
 	mail.Send()
 }

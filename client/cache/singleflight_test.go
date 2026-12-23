@@ -80,11 +80,11 @@ func ExampleNewSingleflightCache() {
 	if err != nil {
 		panic(err)
 	}
-	val, err := c.Get(context.Background(), "Beego")
+	val, err := c.Get(context.Background(), "Melon")
 	if err != nil {
 		panic(err)
 	}
 	fmt.Print(val)
 	// Output:
-	// hello, Beego
+	// hello, Melon
 }

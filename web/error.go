@@ -38,7 +38,7 @@ var tpl = `
 <html>
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>beego application error</title>
+    <title>melon application error</title>
     <style>
         html, body, body * {padding: 0; margin: 0;}
         #header {background:#ffd; border-bottom:solid 2px #A31515; padding: 20px 10px;}
@@ -75,7 +75,7 @@ var tpl = `
         </div>
     </div>
     <div id="footer">
-        <p>beego {{ .BeegoVersion }} (beego framework)</p>
+        <p>melon {{ .MelonVersion }} (melon framework)</p>
         <p>golang version: {{.GoVersion}}</p>
     </div>
 </body>
@@ -84,14 +84,14 @@ var tpl = `
 
 // render default application error page with error and stack string.
 func showErr(err interface{}, ctx *context.Context, stack string) {
-	t, _ := template.New("beegoerrortemp").Parse(tpl)
+	t, _ := template.New("melonerrortemp").Parse(tpl)
 	data := map[string]string{
 		"AppError":      fmt.Sprintf("%s:%v", BConfig.AppName, err),
 		"RequestMethod": ctx.Input.Method(),
 		"RequestURL":    ctx.Input.URI(),
 		"RemoteAddr":    ctx.Input.IP(),
 		"Stack":         stack,
-		"BeegoVersion":  beego.VERSION,
+		"MelonVersion":  melon.VERSION,
 		"GoVersion":     runtime.Version(),
 	}
 	t.Execute(ctx.ResponseWriter, data)
@@ -189,7 +189,7 @@ var errtpl = `
 					{{.Content}}
 					<a href="/" title="Home" class="button">Go Home</a><br />
 
-					<br>Powered by beego {{.BeegoVersion}}
+					<br>Powered by kumo {{.MelonVersion}}
 				</div>
 			</div>
 		</div>
@@ -375,10 +375,10 @@ func payloadTooLarge(rw http.ResponseWriter, r *http.Request) {
 }
 
 func responseError(rw http.ResponseWriter, r *http.Request, errCode int, errContent string) {
-	t, _ := template.New("beegoerrortemp").Parse(errtpl)
+	t, _ := template.New("melonerrortemp").Parse(errtpl)
 	data := M{
 		"Title":        http.StatusText(errCode),
-		"BeegoVersion": beego.VERSION,
+		"MelonVersion": melon.VERSION,
 		"Content":      template.HTML(errContent),
 	}
 	t.Execute(rw, data)
@@ -387,21 +387,21 @@ func responseError(rw http.ResponseWriter, r *http.Request, errCode int, errCont
 // ErrorHandler registers http.HandlerFunc to each http err code string.
 // usage:
 //
-//	beego.ErrorHandler("404",NotFound)
-//	beego.ErrorHandler("500",InternalServerError)
+//	melon.ErrorHandler("404",NotFound)
+//	melon.ErrorHandler("500",InternalServerError)
 func ErrorHandler(code string, h http.HandlerFunc) *HttpServer {
 	ErrorMaps[code] = &errorInfo{
 		errorType: errorTypeHandler,
 		handler:   h,
 		method:    code,
 	}
-	return BeeApp
+	return MelonApp()
 }
 
 // ErrorController registers ControllerInterface to each http err code string.
 // usage:
 //
-//	beego.ErrorController(&controllers.ErrorController{})
+//	melon.ErrorController(&controllers.ErrorController{})
 func ErrorController(c ControllerInterface) *HttpServer {
 	reflectVal := reflect.ValueOf(c)
 	rt := reflectVal.Type()
@@ -417,7 +417,7 @@ func ErrorController(c ControllerInterface) *HttpServer {
 			}
 		}
 	}
-	return BeeApp
+	return MelonApp()
 }
 
 // Exception Write HttpStatus with errCode and Exec error handler if exist.

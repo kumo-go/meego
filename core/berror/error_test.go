@@ -45,7 +45,7 @@ func TestFromError(t *testing.T) {
 	assert.Equal(t, "unit_test", code.Module())
 	assert.Equal(t, "Hello, test code1", code.Desc())
 
-	err = errors.New("not beego error")
+	err = errors.New("not melon error")
 	code, ok = FromError(err)
 	assert.False(t, ok)
 	assert.Equal(t, Unknown, code)

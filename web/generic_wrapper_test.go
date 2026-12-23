@@ -304,14 +304,14 @@ var defaultUser = userInfo{
 
 func defaultSessionOption(app *HttpServer) (cancel func()) {
 
-	config := `{"cookieName":"gosessionid","enableSetCookie":false,"gclifetime":3600,"ProviderConfig":"{\"cookieName\":\"gosessionid\",\"securityKey\":\"beegocookiehashkey\"}"}`
+	config := `{"cookieName":"gosessionid","enableSetCookie":false,"gclifetime":3600,"ProviderConfig":"{\"cookieName\":\"gosessionid\",\"securityKey\":\"meloncookiehashkey\"}"}`
 	conf := new(session.ManagerConfig)
 	_ = json.Unmarshal([]byte(config), conf)
 	GlobalSessions, _ = session.NewManager("cookie", conf)
 
 	app.Cfg.WebConfig.Session.SessionOn = true
 	app.Cfg.WebConfig.Session.SessionProvider = "memory"
-	app.Cfg.WebConfig.Session.SessionName = "beegoSessionId"
+	app.Cfg.WebConfig.Session.SessionName = "melonSessionId"
 	app.Cfg.WebConfig.Session.SessionGCMaxLifetime = 3600
 
 	app.InsertFilter("*", BeforeExec, func(ctx *context.Context) {

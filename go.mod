@@ -93,5 +93,3 @@ require (
 )
 
 replace github.com/gomodule/redigo => github.com/gomodule/redigo v1.8.8
-
-replace github.com/kumo-go/kconfig => ../kconfig

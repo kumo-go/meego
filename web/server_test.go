@@ -38,7 +38,7 @@ func TestServerCtrlGet(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlGet("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlGet can't run")
 	}
@@ -49,7 +49,7 @@ func TestServerCtrlPost(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlPost("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlPost can't run")
 	}
@@ -60,7 +60,7 @@ func TestServerCtrlHead(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlHead("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlHead can't run")
 	}
@@ -71,7 +71,7 @@ func TestServerCtrlPut(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlPut("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlPut can't run")
 	}
@@ -82,7 +82,7 @@ func TestServerCtrlPatch(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlPatch("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlPatch can't run")
 	}
@@ -93,7 +93,7 @@ func TestServerCtrlDelete(t *testing.T) {
 	w := httptest.NewRecorder()
 
 	CtrlDelete("/user", ExampleController.Ping)
-	BeeApp.Handlers.ServeHTTP(w, r)
+	MelonApp().Handlers.ServeHTTP(w, r)
 	if w.Body.String() != exampleBody {
 		t.Errorf("TestServerCtrlDelete can't run")
 	}
@@ -105,7 +105,7 @@ func TestServerCtrlAny(t *testing.T) {
 	for method := range HTTPMETHOD {
 		r, _ := http.NewRequest(method, "/user", nil)
 		w := httptest.NewRecorder()
-		BeeApp.Handlers.ServeHTTP(w, r)
+		MelonApp().Handlers.ServeHTTP(w, r)
 		if w.Body.String() != exampleBody {
 			t.Errorf("TestServerCtrlAny can't run")
 		}
@@ -306,4 +306,46 @@ func doBizWithFilter(addFilter func(app *HttpServer)) {
 
 	w := httptest.NewRecorder()
 	app.Handlers.ServeHTTP(w, req)
+}
+
+func recordMiddleWare(name string, order *[]string) MiddleWare {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			*order = append(*order, name)
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func TestWrapHandlerOrder(t *testing.T) {
+	var order []string
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		order = append(order, "base")
+	})
+	h := wrapHandler(base, []MiddleWare{
+		recordMiddleWare("first", &order),
+		recordMiddleWare("second", &order),
+	})
+
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	if strings.Join(order, ",") != "first,second,base" {
+		t.Fatalf("order = %v", order)
+	}
+}
+
+func TestWrapHandlerSkipsNil(t *testing.T) {
+	var order []string
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		order = append(order, "base")
+	})
+	h := wrapHandler(base, []MiddleWare{
+		nil,
+		recordMiddleWare("only", &order),
+		nil,
+	})
+
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	if strings.Join(order, ",") != "only,base" {
+		t.Fatalf("order = %v", order)
+	}
 }
