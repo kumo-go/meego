@@ -28,3 +28,18 @@ type Controllers interface {
 	ControllerInterface
 	Routes() []Route
 }
+
+// FilterRule is one FilterFunc declaration provided by a WebModule.
+type FilterRule struct {
+	Pattern string
+	Pos     int
+	Filter  FilterFunc
+	Opts    []FilterOpt
+}
+
+// FilterChainRule is one FilterChain declaration provided by a WebModule.
+type FilterChainRule struct {
+	Pattern string
+	Chain   FilterChain
+	Opts    []FilterOpt
+}

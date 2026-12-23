@@ -116,8 +116,6 @@ func registerAdmin() error {
 		melonAdminApp.Router("/task", c, "get:TaskStatus")
 		melonAdminApp.Router("/listconf", c, "get:ListConf")
 		melonAdminApp.Router("/metrics", c, "get:PrometheusMetrics")
-
-		go melonAdminApp.Run()
 	}
 	return nil
 }

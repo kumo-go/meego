@@ -58,8 +58,6 @@ func initializeApplicationModules() {
 	})
 }
 
-var startupAppOnce sync.Once
-
 var (
 	startupDone bool
 	startupMu   sync.Mutex
@@ -74,9 +72,11 @@ func moduleRegistryInitialized() bool {
 	return startupDone
 }
 
-// mountWebModules mounts the routes of every registered WebModule on
-// app, in registry dependency order. Modules that do not implement
-// WebModule are skipped. The registry must already be initialized.
+// mountWebModules mounts the routes, filters, filter chains, and
+// middlewares of every registered WebModule on app, in registry
+// dependency order. Modules that do not implement WebModule are
+// skipped. Empty lists are skipped. The registry must already be
+// initialized.
 func mountWebModules(r *module.Registry, app *HttpServer) {
 	for _, m := range r.SortedModules() {
 		wm, ok := m.(WebModule)
@@ -92,28 +92,33 @@ func mountWebModules(r *module.Registry, app *HttpServer) {
 				}
 			}
 		}
+		for _, rule := range wm.Filters() {
+			app.InsertFilter(rule.Pattern, rule.Pos, rule.Filter, rule.Opts...)
+		}
+		for _, rule := range wm.FilterChains() {
+			app.InsertFilterChain(rule.Pattern, rule.Chain, rule.Opts...)
+		}
+		if mws := wm.MiddleWares(); len(mws) > 0 {
+			app.moduleMiddleWares = append(app.moduleMiddleWares, mws...)
+		}
 	}
 }
 
 // InitMelonModule is the explicit module initialization entry.
 //
 // It must be called manually from main after any configuration
-// adjustment (conf.GlobalBBackGroupConf, conf.GlobalEnvPrefix, and
-// RegisterApplicationModule calls) and before Run. Nothing in the
-// framework calls it implicitly: the user owns the initialization
-// point so they can adjust defaults first.
+// adjustment (AppConfigPath, conf.GlobalBBackGroupConf,
+// conf.GlobalEnvPrefix, and RegisterApplicationModule calls) and
+// before Run. Nothing in the framework calls it implicitly: the
+// user owns the initialization point so they can adjust defaults
+// first. An empty AppConfigPath panics.
 //
-// It is a one-shot operation: builtin modules are registered, all
-// modules are initialized in dependency order, and the routes of
-// every WebModule are mounted onto the default application.
-// Repeated calls are no-ops.
+// It is a one-shot operation: builtin modules are registered and all
+// modules are initialized in dependency order. Repeated calls are no-ops.
 //
 // A failed module initialization panics.
 func InitMelonModule() {
 	initializeApplicationModules()
-	startupAppOnce.Do(func() {
-		mountWebModules(builtinModuleRegistry, MelonApp())
-	})
 	startupMu.Lock()
 	startupDone = true
 	startupMu.Unlock()

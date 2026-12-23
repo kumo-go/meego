@@ -37,6 +37,12 @@ func (m *bootModule) Initialize() status.Status {
 
 func (m *bootModule) Controllers() []Controllers { return m.ctrls }
 
+func (m *bootModule) Filters() []FilterRule { return nil }
+
+func (m *bootModule) FilterChains() []FilterChainRule { return nil }
+
+func (m *bootModule) MiddleWares() []MiddleWare { return nil }
+
 type idController struct {
 	Controller
 }

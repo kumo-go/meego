@@ -49,6 +49,15 @@ func mustInitMelonModule() {
 	}
 }
 
+// mustInitServerModule fails fast when Run is called without
+// InitModule on this server.
+func mustInitServerModule(app *HttpServer) {
+	if !app.moduleInitialized() {
+		panic("melon: InitModule must be called before Run; " +
+			"the server module registry is not initialized")
+	}
+}
+
 // TestMeegoInit is for test package init
 func TestMeegoInit(ap string) {
 	path := filepath.Join(ap, "conf", "app.conf")

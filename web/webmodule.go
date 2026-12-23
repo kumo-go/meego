@@ -28,34 +28,53 @@ import (
 // the WebModule interface.
 const WebType module.Type = 1
 
-// WebModule is a module that provides controllers and routes.
+// WebModule is a module that provides controllers, routes, and filters.
 //
 // It embeds module.Module, so it participates in the full module
 // lifecycle: dependency ordering, initialization, finalization,
 // and configuration triggers.
 //
-// Controllers is the web-layer capability. InitMelonModule
-// walks registered modules in dependency order and mounts the routes
-// of every module that implements WebModule.
+// After the server registry initializes, InitModule walks registered
+// modules in dependency order and mounts the capabilities of every
+// module that implements WebModule. Empty lists are skipped.
 type WebModule interface {
 	module.Module
 
 	// Controllers returns the controllers and routes provided by
-	// the module. Routes are mounted onto the default application
+	// the module. Routes are mounted onto the owning server
 	// after the module initializes successfully.
 	Controllers() []Controllers
+
+	// Filters returns the FilterFunc declarations provided by the module.
+	Filters() []FilterRule
+
+	// FilterChains returns the FilterChain declarations provided by the module.
+	FilterChains() []FilterChainRule
+
+	// MiddleWares returns the HTTP middlewares provided by the module.
+	MiddleWares() []MiddleWare
 }
 
 // WebModuleEntity is a function-field based WebModule implementation.
 //
 // It composes module.ModuleEntity for the lifecycle callbacks and
-// adds a Controllers function field. Nil functions are treated as
-// no-ops, matching module.ModuleEntity semantics.
+// adds Controllers, Filters, and FilterChains function fields.
+// Nil functions are treated as no-ops, matching module.ModuleEntity
+// semantics.
 type WebModuleEntity struct {
 	module.ModuleEntity
 
 	// ControllersFunct returns the controllers provided by the module.
 	ControllersFunct func() []Controllers
+
+	// FiltersFunct returns the filters provided by the module.
+	FiltersFunct func() []FilterRule
+
+	// FilterChainsFunct returns the filter chains provided by the module.
+	FilterChainsFunct func() []FilterChainRule
+
+	// MiddleWaresFunct returns the middlewares provided by the module.
+	MiddleWaresFunct func() []MiddleWare
 }
 
 // NewWebModuleEntity returns an empty WebModuleEntity.
@@ -69,6 +88,30 @@ func (m *WebModuleEntity) Controllers() []Controllers {
 		return nil
 	}
 	return m.ControllersFunct()
+}
+
+// Filters returns the filters provided by the module.
+func (m *WebModuleEntity) Filters() []FilterRule {
+	if m.FiltersFunct == nil {
+		return nil
+	}
+	return m.FiltersFunct()
+}
+
+// FilterChains returns the filter chains provided by the module.
+func (m *WebModuleEntity) FilterChains() []FilterChainRule {
+	if m.FilterChainsFunct == nil {
+		return nil
+	}
+	return m.FilterChainsFunct()
+}
+
+// MiddleWares returns the middlewares provided by the module.
+func (m *WebModuleEntity) MiddleWares() []MiddleWare {
+	if m.MiddleWaresFunct == nil {
+		return nil
+	}
+	return m.MiddleWaresFunct()
 }
 
 // initErrToStatus adapts a hook-style func() error initializer to

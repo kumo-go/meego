@@ -22,6 +22,7 @@ import (
 	"sync"
 
 	"github.com/kumo-go/kconfig"
+	"github.com/kumo-go/kconfig/finder"
 	"github.com/kumo-go/kconfig/identity"
 	conf "github.com/kumo-go/melon/config"
 	"github.com/kumo-go/melon/core/logs"
@@ -40,10 +41,13 @@ var (
 	// GlobalSessions is the instance for the session manager
 	GlobalSessions *session.Manager
 
-	ApplicationConfig *kconfig.Manager = kconfig.NewManager("application", "meego")
+	ApplicationConfig *kconfig.Manager = newApplicationConfig()
 
-	// appConfigPath is the path to the config files
-	appConfigPath string
+	// AppConfigPath is the application online configuration file.
+	// The default is manifest/melon_app.toml. Callers may replace it
+	// before InitMelonModule. FindAppConfig returns candidate paths
+	// and does not write this value.
+	AppConfigPath = "manifest/melon_app.toml"
 	// appConfigProvider is the provider for the config, default is ini
 	appConfigProvider = "ini"
 	// configLoaded is true only after parseConfig succeeds.
@@ -78,15 +82,29 @@ func loadBackgroundConfig() status.Status {
 	if err != nil {
 		return status.InternalErrorf("%v", err)
 	}
-	filename := "app.toml"
-	if os.Getenv("MELON_RUNMODE") != "" {
-		filename = os.Getenv("MELON_RUNMODE") + ".app.toml"
+	if AppConfigPath == "" {
+		panic("melon: AppConfigPath must be set before InitMelonModule")
 	}
-	appConfigPath = filepath.Join(WorkPath, "toml", filename)
-	if err = parseConfig(appConfigPath); err != nil {
+	if err = parseConfig(AppConfigPath); err != nil {
 		return status.InternalErrorf("%v", err)
 	}
 	return status.OkStatus()
+}
+
+// FindAppConfig searches for melon_app.toml and returns every matching
+// absolute path. It does not write AppConfigPath and does not load
+// configuration. When searchPaths is empty, the current working
+// directory is used.
+func FindAppConfig(searchPaths ...string) ([]string, status.Status) {
+	identities, st := finder.FindFile("melon_app.toml", searchPaths...)
+	if len(identities) == 0 {
+		return nil, st
+	}
+	paths := make([]string, 0, len(identities))
+	for i := range identities {
+		paths = append(paths, identities[i].Url.LocalPath())
+	}
+	return paths, st
 }
 
 const ConfigType module.Type = 0
@@ -147,11 +165,11 @@ func newBConfig() *conf.Config {
 	return res
 }
 
-// parseConfig publishes appConfigPath as the online configuration.
+// parseConfig publishes configPath as the online configuration.
 // A missing file publishes the embedded default. kconfig parses the file.
-func parseConfig(appConfigPath string) error {
-	if utils.FileExists(appConfigPath) {
-		if st := ApplicationConfig.LoadLocalFile(appConfigPath); !st.Ok() {
+func parseConfig(configPath string) error {
+	if utils.FileExists(configPath) {
+		if st := ApplicationConfig.LoadLocalFile(configPath); !st.Ok() {
 			setConfigLoaded(false)
 			return st
 		}
@@ -185,8 +203,8 @@ func LoadAppConfig(adapterName, configPath string) error {
 		return err
 	}
 
-	appConfigPath = absConfigPath
+	AppConfigPath = absConfigPath
 	appConfigProvider = adapterName
 
-	return parseConfig(appConfigPath)
+	return parseConfig(AppConfigPath)
 }

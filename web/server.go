@@ -34,6 +34,7 @@ import (
 
 	"github.com/kumo-go/melon/core/logs"
 	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/module"
 	beecontext "github.com/kumo-go/melon/web/context"
 	"github.com/kumo-go/melon/web/grace"
 )
@@ -61,6 +62,13 @@ type HttpServer struct {
 	Server             *http.Server
 	Cfg                *conf.Config
 	LifeCycleCallbacks []LifeCycleCallback
+
+	registry            *module.Registry
+	mountOnce           sync.Once
+	triggerRegisterOnce sync.Once
+	denyConfigUpdate    bool
+	moduleMiddleWares   []MiddleWare
+	prefix              string
 }
 
 // NewHttpSever returns a new beego application.
@@ -77,6 +85,7 @@ func NewHttpServerWithCfg(cfg *conf.Config) *HttpServer {
 		Handlers: cr,
 		Server:   &http.Server{},
 		Cfg:      cfg,
+		registry: module.NewRegistry(),
 	}
 
 	return app
@@ -84,6 +93,19 @@ func NewHttpServerWithCfg(cfg *conf.Config) *HttpServer {
 
 // MiddleWare function for http.Handler
 type MiddleWare func(http.Handler) http.Handler
+
+// wrapHandler applies middlewares to base from last to first, so the
+// first middleware in mws is the outermost handler.
+func wrapHandler(base http.Handler, mws []MiddleWare) http.Handler {
+	h := base
+	for i := len(mws) - 1; i >= 0; i-- {
+		if mws[i] == nil {
+			continue
+		}
+		h = mws[i](h)
+	}
+	return h
+}
 
 // LifeCycleCallback configures callback.
 // Developer can implement this interface to add custom logic to server lifecycle
@@ -94,13 +116,21 @@ type LifeCycleCallback interface {
 
 // Run beego application.
 func (app *HttpServer) Run(addr string, mws ...MiddleWare) {
-	// The module registry must be initialized explicitly via
-	// InitMelonModule before Run starts the server.
+	// The process and server module registries must be initialized
+	// explicitly before Run starts the server.
 	mustInitMelonModule()
+	mustInitServerModule(app)
+	if app == MelonApp() {
+		startDefaultAdmin()
+	}
 
 	// init...
 	app.initAddr(addr)
 	app.Handlers.Init()
+
+	handler := wrapHandler(app.Handlers, app.moduleMiddleWares)
+	handler = wrapHandler(handler, mws)
+	app.Server.Handler = handler
 
 	addr = app.Cfg.Listen.HTTPAddr
 
@@ -120,7 +150,7 @@ func (app *HttpServer) Run(addr string, mws ...MiddleWare) {
 			lifeCycleCallback.AfterStart(app)
 		}
 		if app.Cfg.Listen.EnableStdIo {
-			if err = fcgi.Serve(nil, app.Handlers); err == nil { // standard I/O
+			if err = fcgi.Serve(nil, handler); err == nil { // standard I/O
 				logs.Info("Use FCGI via standard I/O")
 			} else {
 				logs.Critical("Cannot use FCGI via standard I/O", err)
@@ -142,21 +172,13 @@ func (app *HttpServer) Run(addr string, mws ...MiddleWare) {
 		if err != nil {
 			logs.Critical("Listen for Fcgi: ", err)
 		}
-		if err = fcgi.Serve(l, app.Handlers); err != nil {
+		if err = fcgi.Serve(l, handler); err != nil {
 			logs.Critical("fcgi.Serve: ", err)
 		}
 		for _, lifeCycleCallback := range app.LifeCycleCallbacks {
 			lifeCycleCallback.BeforeShutdown(app)
 		}
 		return
-	}
-
-	app.Server.Handler = app.Handlers
-	for i := len(mws) - 1; i >= 0; i-- {
-		if mws[i] == nil {
-			continue
-		}
-		app.Server.Handler = mws[i](app.Server.Handler)
 	}
 	app.Server.ReadTimeout = time.Duration(app.Cfg.Listen.ServerTimeOut) * time.Second
 	app.Server.WriteTimeout = time.Duration(app.Cfg.Listen.ServerTimeOut) * time.Second

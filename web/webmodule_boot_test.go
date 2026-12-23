@@ -40,6 +40,12 @@ func (m *webBootModule) Controllers() []Controllers {
 	return m.ctrls()
 }
 
+func (m *webBootModule) Filters() []FilterRule { return nil }
+
+func (m *webBootModule) FilterChains() []FilterChainRule { return nil }
+
+func (m *webBootModule) MiddleWares() []MiddleWare { return nil }
+
 func newWebBootModule(name string, deps []string, init func() error, ctrls []Controllers) *webBootModule {
 	m := &webBootModule{}
 	m.ModuleName = name
@@ -82,6 +88,15 @@ func TestWebModuleEntityDefaults(t *testing.T) {
 	}
 	if ctrls := m.Controllers(); ctrls != nil {
 		t.Fatalf("Controllers = %v", ctrls)
+	}
+	if filters := m.Filters(); filters != nil {
+		t.Fatalf("Filters = %v", filters)
+	}
+	if chains := m.FilterChains(); chains != nil {
+		t.Fatalf("FilterChains = %v", chains)
+	}
+	if mws := m.MiddleWares(); mws != nil {
+		t.Fatalf("MiddleWares = %v", mws)
 	}
 }
 
@@ -215,7 +230,7 @@ func TestWebModuleDuplicateRegistrationRejected(t *testing.T) {
 }
 
 // TestInitMelonModuleIdempotent verifies the global entry:
-// repeated calls initialize modules and mount routes only once, and
+// repeated calls initialize modules only once, and
 // the full builtin chain is present.
 func TestInitMelonModuleIdempotent(t *testing.T) {
 	InitMelonModule()

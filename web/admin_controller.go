@@ -216,7 +216,7 @@ func (a *adminController) ListConf() {
 	case "conf":
 		m := make(M)
 		list("BConfig", BConfig, m)
-		m["appConfigPath"] = template.HTMLEscapeString(appConfigPath)
+		m["appConfigPath"] = template.HTMLEscapeString(AppConfigPath)
 		m["appConfigProvider"] = template.HTMLEscapeString(appConfigProvider)
 		tmpl := template.Must(template.New("dashboard").Parse(dashboardTpl))
 		tmpl = template.Must(tmpl.Parse(configTpl))

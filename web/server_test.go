@@ -307,3 +307,45 @@ func doBizWithFilter(addFilter func(app *HttpServer)) {
 	w := httptest.NewRecorder()
 	app.Handlers.ServeHTTP(w, req)
 }
+
+func recordMiddleWare(name string, order *[]string) MiddleWare {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			*order = append(*order, name)
+			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func TestWrapHandlerOrder(t *testing.T) {
+	var order []string
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		order = append(order, "base")
+	})
+	h := wrapHandler(base, []MiddleWare{
+		recordMiddleWare("first", &order),
+		recordMiddleWare("second", &order),
+	})
+
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	if strings.Join(order, ",") != "first,second,base" {
+		t.Fatalf("order = %v", order)
+	}
+}
+
+func TestWrapHandlerSkipsNil(t *testing.T) {
+	var order []string
+	base := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		order = append(order, "base")
+	})
+	h := wrapHandler(base, []MiddleWare{
+		nil,
+		recordMiddleWare("only", &order),
+		nil,
+	})
+
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	if strings.Join(order, ",") != "only,base" {
+		t.Fatalf("order = %v", order)
+	}
+}
