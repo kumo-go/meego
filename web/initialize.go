@@ -28,8 +28,12 @@ var initBIOnce sync.Once
 
 // RegisterApplicationModule registers m on the process registry.
 //
-// Registration is only allowed before InitializeApplicationModules runs.
+// Registration is only allowed before InitMelonModule runs.
 // After the registry leaves the prepare phase, Add panics.
+//
+// Users register their own modules this way. Builtin modules
+// (background-config and the hook chain) are registered
+// automatically during InitMelonModule.
 func RegisterApplicationModule(m module.Module) status.Status {
 	return builtinModuleRegistry.Add(m)
 }
@@ -39,12 +43,12 @@ func registerBuiltinModule() {
 	registerHookModules()
 }
 
-// InitializeApplicationModules initializes the process module registry.
+// initializeApplicationModules initializes the process module registry.
 //
 // It is a one-shot operation: builtin modules are registered first,
 // then every module is initialized in dependency order. A failed
 // initialization panics.
-func InitializeApplicationModules() {
+func initializeApplicationModules() {
 	initBIOnce.Do(func() {
 		registerBuiltinModule()
 		s := builtinModuleRegistry.Initialize()
@@ -55,6 +59,20 @@ func InitializeApplicationModules() {
 }
 
 var startupAppOnce sync.Once
+
+var (
+	startupDone bool
+	startupMu   sync.Mutex
+)
+
+// moduleRegistryInitialized reports whether InitMelonModule completed.
+// Run consults it to fail fast when the user skipped the explicit
+// initialization step.
+func moduleRegistryInitialized() bool {
+	startupMu.Lock()
+	defer startupMu.Unlock()
+	return startupDone
+}
 
 // mountWebModules mounts the routes of every registered WebModule on
 // app, in registry dependency order. Modules that do not implement
@@ -77,29 +95,26 @@ func mountWebModules(r *module.Registry, app *HttpServer) {
 	}
 }
 
-// StartupApplicationModules initializes the process module registry
-// and mounts the routes of every registered WebModule onto the
-// default application, in dependency order.
+// InitMelonModule is the explicit module initialization entry.
 //
-// Modules are walked in topological order, so the routes of a
-// dependency are mounted before the routes of the module that
-// depends on it. Non-WebModule modules are skipped during mounting.
+// It must be called manually from main after any configuration
+// adjustment (conf.GlobalBBackGroupConf, conf.GlobalEnvPrefix, and
+// RegisterApplicationModule calls) and before Run. Nothing in the
+// framework calls it implicitly: the user owns the initialization
+// point so they can adjust defaults first.
 //
-// It is a one-shot operation: repeated calls do not re-initialize
-// modules and do not mount routes again.
+// It is a one-shot operation: builtin modules are registered, all
+// modules are initialized in dependency order, and the routes of
+// every WebModule are mounted onto the default application.
+// Repeated calls are no-ops.
 //
-// StartupApplicationModules does not start the HTTP server.
-//
-// NOTE(phase one): the default Run path still runs the legacy hook
-// startup; this entry is the module-based replacement and is not
-// wired into Run yet. The background-config module re-runs the
-// package init() configuration load, and the kconfig manager locks
-// its background layer after the online configuration is
-// initialized, so calling this in a process that imported web panics
-// until the package init() is removed in phase two.
-func StartupApplicationModules() {
-	InitializeApplicationModules()
+// A failed module initialization panics.
+func InitMelonModule() {
+	initializeApplicationModules()
 	startupAppOnce.Do(func() {
 		mountWebModules(builtinModuleRegistry, MelonApp())
 	})
+	startupMu.Lock()
+	startupDone = true
+	startupMu.Unlock()
 }

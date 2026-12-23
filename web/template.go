@@ -162,18 +162,31 @@ func AddTemplateExt(ext string) {
 	melTemplateExt = append(melTemplateExt, ext)
 }
 
-// AddViewPath adds a new path to the supported view paths.
-// Can later be used by setting a controller ViewPath to this folder
-// will panic if called after melon.Run()
+// AddViewPath records a view path. Templates are compiled later, in the
+// template module Init, after configuration is loaded.
+// It panics if called after InitMelonModule().
 func AddViewPath(viewPath string) error {
 	if melPathTemplateLocked {
 		if _, exist := melPathTemplates[viewPath]; exist {
 			return nil // Ignore if viewpath already exists
 		}
-		panic("Can not add new view paths after melon.Run()")
+		panic("Can not add new view paths after InitMelonModule()")
 	}
-	melPathTemplates[viewPath] = make(map[string]*template.Template)
-	return BuildTemplate(viewPath)
+	if _, exist := melPathTemplates[viewPath]; !exist {
+		melPathTemplates[viewPath] = make(map[string]*template.Template)
+	}
+	return nil
+}
+
+// buildRegisteredViewPaths compiles every view path recorded before
+// the template module initializes. Configuration must already be loaded.
+func buildRegisteredViewPaths() error {
+	for viewPath := range melPathTemplates {
+		if err := BuildTemplate(viewPath); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func lockViewPaths() {

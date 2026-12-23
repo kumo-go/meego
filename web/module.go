@@ -15,67 +15,16 @@
 
 package web
 
-import (
-	"github.com/kumo-go/kconfig"
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
-)
-
-// moduleOK is copied by value from BaseModule config callbacks.
-// It is allocated once so a successful callback does not allocate.
-var moduleOK = *status.New(codes.OK, "")
-
-// BaseModule supplies no-op Module methods. A concrete module must override Name.
-type BaseModule struct{}
-
-func (BaseModule) Name() string { return "" }
-
-func (BaseModule) Init() error { return nil }
-
-func (BaseModule) ConfigPrefix() string { return "" }
-
-func (BaseModule) OnConfigLoaded(kconfig.ConfigView, kconfig.ConfigView, kconfig.ConfigWriter) status.Status {
-	return moduleOK
-}
-
-func (BaseModule) OnConfigChanged(kconfig.ConfigView, kconfig.ConfigView, kconfig.ConfigWriter) status.Status {
-	return moduleOK
-}
-
-func (BaseModule) IsPublic() bool { return false }
-
-func (BaseModule) Controllers() []Controllers { return nil }
-
-func (BaseModule) Dependencies() []string { return nil }
-
+// Route is a route declaration provided by a Controllers implementation.
 type Route struct {
 	Path    string
 	Mapping string
 	Public  bool
 }
 
+// Controllers is implemented by modules that provide controllers and
+// routes. See WebModule in webmodule.go.
 type Controllers interface {
 	ControllerInterface
 	Routes() []Route
-}
-
-type Module interface {
-	Name() string
-
-	Init() error
-
-	ConfigPrefix() string
-
-	// OnConfigLoaded @v global Config
-	OnConfigLoaded(bg kconfig.ConfigView, cur kconfig.ConfigView, w kconfig.ConfigWriter) status.Status
-
-	// OnConfigChanged @v global Config
-	OnConfigChanged(bg kconfig.ConfigView, cur kconfig.ConfigView, w kconfig.ConfigWriter) status.Status
-
-	IsPublic() bool
-
-	Controllers() []Controllers
-
-	// Dependencies names of depend modules
-	Dependencies() []string
 }

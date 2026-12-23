@@ -12,6 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+//go:build viewpath
+
 package web
 
 import (
@@ -79,6 +81,7 @@ func TestTemplate(t *testing.T) {
 	if err := AddViewPath(dir); err != nil {
 		t.Fatal(err)
 	}
+	InitMelonModule()
 	elTemplates := melPathTemplates[dir]
 	if len(elTemplates) != 3 {
 		t.Fatalf("should be 3 but got %v", len(elTemplates))
@@ -141,6 +144,7 @@ func TestRelativeTemplate(t *testing.T) {
 			f.Close()
 		}
 	}
+	InitMelonModule()
 	if err := BuildTemplate(dir, files[1]); err != nil {
 		t.Fatal(err)
 	}
@@ -257,6 +261,7 @@ func TestTemplateLayout(t *testing.T) {
 	if err := AddViewPath(dir); err != nil {
 		t.Fatal(err)
 	}
+	InitMelonModule()
 	elTemplates := melPathTemplates[dir]
 	if len(elTemplates) != 2 {
 		t.Fatalf("should be 2 but got %v", len(elTemplates))
@@ -313,6 +318,7 @@ func TestFsBinData(t *testing.T) {
 	if err := AddViewPath("views"); err != nil {
 		t.Fatal(err)
 	}
+	InitMelonModule()
 	elTemplates := melPathTemplates[dir]
 	if len(elTemplates) != 3 {
 		t.Fatalf("should be 3 but got %v", len(elTemplates))

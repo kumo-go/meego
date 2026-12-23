@@ -53,35 +53,30 @@ var (
 	WorkPath string
 )
 
-func init() {
-	BConfig = newBConfig()
-	var err error
-	if AppPath, err = filepath.Abs(filepath.Dir(os.Args[0])); err != nil {
-		panic(err)
-	}
-	WorkPath, err = os.Getwd()
-	if err != nil {
-		panic(err)
-	}
-	filename := "app.toml"
-	if os.Getenv("MELON_RUNMODE") != "" {
-		filename = os.Getenv("MELON_RUNMODE") + ".app.toml"
-	}
-	appConfigPath = filepath.Join(WorkPath, "toml", filename)
-	if err = parseConfig(appConfigPath); err != nil {
-		panic(err)
-	}
-}
+// initBackgroundOnce guards initializeBackground: the kconfig manager
+// locks its background layer after the online configuration is
+// initialized, so the load can run at most once per process.
+// The background-config module is the only executor; users trigger
+// it through the explicit InitMelonModule call.
+var initBackgroundOnce sync.Once
 
 func initializeBackground() status.Status {
+	var st status.Status = status.OkStatus()
+	initBackgroundOnce.Do(func() {
+		st = loadBackgroundConfig()
+	})
+	return st
+}
+
+func loadBackgroundConfig() status.Status {
 	BConfig = newBConfig()
 	var err error
 	if AppPath, err = filepath.Abs(filepath.Dir(os.Args[0])); err != nil {
-		panic(err)
+		return status.InternalErrorf("%v", err)
 	}
 	WorkPath, err = os.Getwd()
 	if err != nil {
-		panic(err)
+		return status.InternalErrorf("%v", err)
 	}
 	filename := "app.toml"
 	if os.Getenv("MELON_RUNMODE") != "" {
@@ -89,7 +84,7 @@ func initializeBackground() status.Status {
 	}
 	appConfigPath = filepath.Join(WorkPath, "toml", filename)
 	if err = parseConfig(appConfigPath); err != nil {
-		panic(err)
+		return status.InternalErrorf("%v", err)
 	}
 	return status.OkStatus()
 }

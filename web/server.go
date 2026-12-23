@@ -94,7 +94,9 @@ type LifeCycleCallback interface {
 
 // Run beego application.
 func (app *HttpServer) Run(addr string, mws ...MiddleWare) {
-	initBeforeHTTPRun()
+	// The module registry must be initialized explicitly via
+	// InitMelonModule before Run starts the server.
+	mustInitMelonModule()
 
 	// init...
 	app.initAddr(addr)

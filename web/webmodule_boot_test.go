@@ -214,21 +214,37 @@ func TestWebModuleDuplicateRegistrationRejected(t *testing.T) {
 	}
 }
 
-// TestStartupApplicationModulesNotWiredYet documents the first-phase
-// state: the global module entry is implemented but intentionally not
-// called by Run. The background-config module re-runs the package
-// init() logic, and the kconfig manager locks its background layer
-// after the online configuration is initialized, so
-// InitializeApplicationModules panics in any process that imported
-// web (init() already ran). This is resolved in phase two when the
-// package init() is removed. Until then the global entry stays
-// unwired, matching the plan's "new path written but not default"
-// state.
-func TestStartupApplicationModulesNotWiredYet(t *testing.T) {
-	// The global registry should not have been initialized by any
-	// test in this package: in phase one nothing calls the global
-	// module entry, so it must still be in the prepare phase.
-	if builtinModuleRegistry.Phase() != module.RegistryPrepare {
+// TestInitMelonModuleIdempotent verifies the global entry:
+// repeated calls initialize modules and mount routes only once, and
+// the full builtin chain is present.
+func TestInitMelonModuleIdempotent(t *testing.T) {
+	InitMelonModule()
+	InitMelonModule()
+
+	if builtinModuleRegistry.Phase() != module.RegistryInitialized {
 		t.Fatalf("phase = %v", builtinModuleRegistry.Phase())
+	}
+	// The builtin chain must all be present in dependency order.
+	names := builtinModuleRegistry.Names()
+	expect := []string{
+		BackgroundConfigModule,
+		MimeModule,
+		ErrorHandlerModule,
+		SessionModule,
+		TemplateModule,
+		AdminModule,
+		GzipModule,
+	}
+	for _, want := range expect {
+		found := false
+		for _, got := range names {
+			if got == want {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("module %q missing from %v", want, names)
+		}
 	}
 }

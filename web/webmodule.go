@@ -34,7 +34,7 @@ const WebType module.Type = 1
 // lifecycle: dependency ordering, initialization, finalization,
 // and configuration triggers.
 //
-// Controllers is the web-layer capability. StartupApplicationModules
+// Controllers is the web-layer capability. InitMelonModule
 // walks registered modules in dependency order and mounts the routes
 // of every module that implements WebModule.
 type WebModule interface {

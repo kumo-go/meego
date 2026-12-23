@@ -15,26 +15,12 @@
 package web
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
-	"sync"
 )
 
 // M is Map shortcut
 type M map[string]interface{}
-
-// Hook function to run
-type hookfunc func() error
-
-var hooks = make([]hookfunc, 0) // hook function slice to store the hookfunc
-
-// AddAPPStartHook is used to register the hookfunc
-// The hookfuncs will run in melon.Run()
-// such as initiating session , starting middleware , building template, starting admin control and so on.
-func AddAPPStartHook(hf ...hookfunc) {
-	hooks = append(hooks, hf...)
-}
 
 // Run beego application.
 // melon.Run() default run on HttpPort
@@ -54,94 +40,13 @@ func RunWithMiddleWares(addr string, mws ...MiddleWare) {
 	MelonApp().Run(addr, mws...)
 }
 
-var initHttpOnce sync.Once
-
-// TODO move to module init function
-func initBeforeHTTPRun() {
-	initHttpOnce.Do(func() {
-		// init hooks
-		AddAPPStartHook(
-			registerMime,
-			registerDefaultErrorHandler,
-			registerSession,
-			registerTemplate,
-			registerAdmin,
-			registerGzip,
-			// registerCommentRouter,
-		)
-
-		for _, hk := range hooks {
-			if err := hk(); err != nil {
-				panic(err)
-			}
-		}
-	})
-}
-
-// StartupModules initializes registered modules and mounts their routes.
-// Configuration must already be loaded. Run does not call this.
-func StartupModules() {
-	if !configurationLoaded() {
-		panic("configuration has not been loaded")
+// mustInitMelonModule fails fast when Run is called without
+// InitMelonModule. It is called at the top of HttpServer.Run.
+func mustInitMelonModule() {
+	if !moduleRegistryInitialized() {
+		panic("melon: InitMelonModule must be called before Run; " +
+			"the module registry is not initialized")
 	}
-	startModules(defaultRegistry, MelonApp())
-}
-
-// startModules initializes modules in dependency order, then mounts their routes.
-// A missing dependency, a cycle, or an Init error panics before later modules run.
-// A repeated call does not initialize modules or register routes again.
-func startModules(r *registry, app *HttpServer) {
-	r.mu.Lock()
-	switch r.phase {
-	case registryCompleted:
-		r.mu.Unlock()
-		return
-	case registryStarting:
-		r.mu.Unlock()
-		panic("module startup already in progress")
-	case registryFailed:
-		err := r.startupErr
-		r.mu.Unlock()
-		panic(err)
-	default:
-		r.phase = registryStarting
-		r.mu.Unlock()
-	}
-	defer func() {
-		rec := recover()
-		if rec == nil {
-			return
-		}
-		err, ok := rec.(error)
-		if !ok {
-			err = fmt.Errorf("%v", rec)
-		}
-		r.failStartup(err)
-		panic(rec)
-	}()
-
-	mods, err := r.SortedModules()
-	if err != nil {
-		panic(err)
-	}
-	for _, m := range mods {
-		if err := m.Init(); err != nil {
-			panic(fmt.Errorf("init module %q: %v", m.Name(), err))
-		}
-		for _, c := range m.Controllers() {
-			for _, route := range c.Routes() {
-				if route.Mapping == "" {
-					app.Router(route.Path, c)
-				} else {
-					app.Router(route.Path, c, route.Mapping)
-				}
-			}
-		}
-	}
-
-	r.mu.Lock()
-	r.phase = registryCompleted
-	r.mu.Unlock()
 }
 
 // TestMeegoInit is for test package init
@@ -157,5 +62,5 @@ func InitMeegoBeforeTest(appConfigPath string) {
 		panic(err)
 	}
 	BConfig.RunMode = "test"
-	initBeforeHTTPRun()
+	InitMelonModule()
 }
