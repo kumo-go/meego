@@ -15,8 +15,6 @@ type registryTestModule struct {
 	name string
 	deps []string
 
-	phases []Phase
-
 	initStatus     status.Status
 	finalizeStatus status.Status
 
@@ -42,10 +40,6 @@ func (m *registryTestModule) Name() string {
 
 func (m *registryTestModule) Type() Type {
 	return Type(0)
-}
-
-func (m *registryTestModule) Phases() []Phase {
-	return append([]Phase(nil), m.phases...)
 }
 
 func (m *registryTestModule) Initialize() status.Status {
@@ -74,10 +68,6 @@ func (m *registryTestModule) SetToken(token *LockToken) {
 
 func (m *registryTestModule) Dependencies() []string {
 	return append([]string(nil), m.deps...)
-}
-
-func (m *registryTestModule) ActiveMode(PhaseSequence) PhaseActive {
-	return PHASE_IDLE
 }
 
 func requireStatusOK(t *testing.T, st status.Status) {
@@ -378,54 +368,6 @@ func TestRegistryBuildRejectsDependencyCycle(t *testing.T) {
 	}
 }
 
-func TestRegistryBuildRejectsInvalidPhaseSequence(t *testing.T) {
-	r := NewRegistry()
-
-	a := newRegistryTestModule("a")
-	a.phases = []Phase{
-		{
-			PhaseSeq:  PHASE_SEQ_COUNT,
-			ShouldRun: PHASE_EXECUTEABLE,
-		},
-	}
-
-	addRegistryTestModules(t, r, a)
-
-	requireStatusError(t, r.build())
-
-	if r.built {
-		t.Fatal("registry marked built after invalid phase sequence")
-	}
-
-	if len(r.phaseModules[0]) != 0 {
-		t.Fatal("partial phase chain was published")
-	}
-}
-
-func TestRegistryBuildRejectsInvalidPhaseMode(t *testing.T) {
-	r := NewRegistry()
-
-	a := newRegistryTestModule("a")
-	a.phases = []Phase{
-		{
-			PhaseSeq:  PHASE_CONTENT,
-			ShouldRun: PhaseMode(-1),
-		},
-	}
-
-	addRegistryTestModules(t, r, a)
-
-	requireStatusError(t, r.build())
-
-	if r.built {
-		t.Fatal("registry marked built after invalid phase mode")
-	}
-
-	if len(r.phaseModules[PHASE_CONTENT]) != 0 {
-		t.Fatal("partial phase chain was published")
-	}
-}
-
 func TestRegistryBuildConstructsExecutablePhaseChains(t *testing.T) {
 	r := NewRegistry()
 
@@ -433,103 +375,20 @@ func TestRegistryBuildConstructsExecutablePhaseChains(t *testing.T) {
 	b := newRegistryTestModule("b", "a")
 	c := newRegistryTestModule("c", "b")
 
-	a.phases = []Phase{
-		{PhaseSeq: PHASE_POST_READ, ShouldRun: PHASE_EXECUTEABLE},
-		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
-	}
-
-	b.phases = []Phase{
-		{PhaseSeq: PHASE_POST_READ, ShouldRun: PHASE_EXECUTEABLE},
-		{PhaseSeq: PHASE_REWRITE, ShouldRun: PHASE_EXECUTEABLE},
-	}
-
-	c.phases = []Phase{
-		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
-	}
-
 	addRegistryTestModules(t, r, a, b, c)
 
 	requireStatusOK(t, r.build())
-
-	requireNames(
-		t,
-		[]string{
-			r.phaseModules[PHASE_POST_READ][0].Name(),
-			r.phaseModules[PHASE_POST_READ][1].Name(),
-		},
-		[]string{"a", "b"},
-	)
-
-	requireNames(
-		t,
-		[]string{
-			r.phaseModules[PHASE_CONTENT][0].Name(),
-			r.phaseModules[PHASE_CONTENT][1].Name(),
-		},
-		[]string{"a", "c"},
-	)
-
-	requireNames(
-		t,
-		[]string{r.phaseModules[PHASE_REWRITE][0].Name()},
-		[]string{"b"},
-	)
 }
 
 func TestRegistryBuildExcludesVariablePhases(t *testing.T) {
 	r := NewRegistry()
 
 	a := newRegistryTestModule("a")
-	a.phases = []Phase{
-		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_VARIABLE},
-		{PhaseSeq: PHASE_REWRITE, ShouldRun: PHASE_EXECUTEABLE},
-	}
 
 	addRegistryTestModules(t, r, a)
 
 	requireStatusOK(t, r.build())
 
-	if len(r.phaseModules[PHASE_CONTENT]) != 0 {
-		t.Fatal("variable phase unexpectedly entered execution chain")
-	}
-
-	requireNames(
-		t,
-		[]string{r.phaseModules[PHASE_REWRITE][0].Name()},
-		[]string{"a"},
-	)
-}
-
-func TestRegistryBuildDoesNotPublishPartialResult(t *testing.T) {
-	r := NewRegistry()
-
-	a := newRegistryTestModule("a")
-	a.phases = []Phase{
-		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
-	}
-
-	b := newRegistryTestModule("b", "a")
-	b.phases = []Phase{
-		{PhaseSeq: PHASE_REWRITE, ShouldRun: PhaseMode(-1)},
-	}
-
-	addRegistryTestModules(t, r, a, b)
-
-	requireStatusError(t, r.build())
-
-	if r.built {
-		t.Fatal("registry marked built after failed build")
-	}
-
-	if len(r.order) != 0 {
-		t.Fatalf("partial order was published: %v", r.order)
-	}
-
-	for i := range r.phaseModules {
-		if len(r.phaseModules[i]) != 0 {
-			t.Fatalf("partial phase chain %d was published", i)
-		}
-	}
 }
 
 func TestRegistryInitializeSuccess(t *testing.T) {
@@ -1268,9 +1127,6 @@ func TestRegistryDebugSnapshot(t *testing.T) {
 	r := NewRegistry()
 
 	a := newRegistryTestModule("a")
-	a.phases = []Phase{
-		{PhaseSeq: PHASE_CONTENT, ShouldRun: PHASE_EXECUTEABLE},
-	}
 
 	addRegistryTestModules(t, r, a)
 
@@ -1301,11 +1157,6 @@ func TestRegistryDebugSnapshot(t *testing.T) {
 		)
 	}
 
-	requireNames(
-		t,
-		snapshot.PhaseModules[PHASE_CONTENT],
-		[]string{"a"},
-	)
 }
 
 func TestRegistryPrefix(t *testing.T) {

@@ -17,7 +17,7 @@ Please answer these questions before submitting your issue. Thanks!
 
 > or you can provide a reproduce demo.
 
-5. What version of Go and beego are you using (`bee version`)?
+5. What version of Go and melon are you using (`bee version`)?
 
 6. What operating system and processor architecture are you using (`go env`)?
 

@@ -26,8 +26,10 @@ import (
 	conf "github.com/kumo-go/melon/config"
 	"github.com/kumo-go/melon/core/logs"
 	"github.com/kumo-go/melon/core/utils"
+	"github.com/kumo-go/melon/module"
 	"github.com/kumo-go/melon/web/context"
 	"github.com/kumo-go/melon/web/session"
+	"github.com/kumo-go/status"
 )
 
 var (
@@ -71,7 +73,7 @@ func init() {
 	}
 }
 
-func InitializeBackground() {
+func initializeBackground() status.Status {
 	BConfig = newBConfig()
 	var err error
 	if AppPath, err = filepath.Abs(filepath.Dir(os.Args[0])); err != nil {
@@ -88,6 +90,21 @@ func InitializeBackground() {
 	appConfigPath = filepath.Join(WorkPath, "toml", filename)
 	if err = parseConfig(appConfigPath); err != nil {
 		panic(err)
+	}
+	return status.OkStatus()
+}
+
+const ConfigType module.Type = 0
+
+func registerBackGroudConfig() {
+	m := module.ModuleEntity{}
+	m.InitializeFunct = initializeBackground
+	m.ModulePrefix = "background"
+	m.ModuleName = "background-config"
+	m.ModuleType = ConfigType
+	s := RegisterApplicationModule(&m)
+	if !s.Ok() {
+		panic(s)
 	}
 }
 

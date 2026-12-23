@@ -61,8 +61,6 @@ type Registry struct {
 	order   []string
 	built   bool
 
-	phaseModules [PHASE_SEQ_COUNT][]Module
-
 	// initOnce and finalizeOnce make the lifecycle operations
 	// one-shot operations.
 	initOnce     sync.Once
@@ -82,7 +80,6 @@ type Registry struct {
 type DebugSnapshot struct {
 	Phase        RegistryPhase
 	ModuleNames  []string
-	PhaseModules [PHASE_SEQ_COUNT][]string
 	StartupError status.Status
 }
 
@@ -161,7 +158,6 @@ func (r *Registry) Add(m Module) status.Status {
 
 	r.built = false
 	r.order = nil
-	r.phaseModules = [PHASE_SEQ_COUNT][]Module{}
 
 	return status.OkStatus()
 }
@@ -210,7 +206,6 @@ func (r *Registry) AddModules(modules ...Module) status.Status {
 	if len(modules) > 0 {
 		r.built = false
 		r.order = nil
-		r.phaseModules = [PHASE_SEQ_COUNT][]Module{}
 	}
 
 	return status.OkStatus()
@@ -279,45 +274,9 @@ func (r *Registry) build() status.Status {
 			"cannot build module registry: %v", err,
 		)
 	}
-
-	var phaseModules [PHASE_SEQ_COUNT][]Module
-
-	for _, name := range order {
-		m := r.modules[name]
-
-		for _, phase := range m.Phases() {
-			if phase.PhaseSeq >= PHASE_SEQ_COUNT {
-				return status.InvalidArgumentErrorf(
-					"module %q declares invalid phase sequence %d",
-					name,
-					phase.PhaseSeq,
-				)
-			}
-
-			switch phase.ShouldRun {
-			case PHASE_EXECUTEABLE:
-				phaseModules[phase.PhaseSeq] = append(
-					phaseModules[phase.PhaseSeq],
-					m,
-				)
-
-			case PHASE_VARIABLE:
-				// Variable providers are not part of execution chains.
-
-			default:
-				return status.InvalidArgumentErrorf(
-					"module %q declares invalid phase mode %d",
-					name,
-					phase.ShouldRun,
-				)
-			}
-		}
-	}
-
 	// Publish the completed build result only after all validation
 	// and phase-chain construction have succeeded.
 	r.order = order
-	r.phaseModules = phaseModules
 	r.built = true
 
 	return status.OkStatus()
@@ -547,29 +506,6 @@ func (r *Registry) Names() []string {
 	return append([]string(nil), r.order...)
 }
 
-// PhaseModules returns the executable modules registered for a phase.
-func (r *Registry) PhaseModules(phase PhaseSequence) []Module {
-	r.phase.ModuleLock()
-	defer r.phase.ModuleUnlock()
-
-	r.mustInitializedLocked()
-
-	if phase >= PHASE_SEQ_COUNT {
-		return nil
-	}
-
-	return append([]Module(nil), r.phaseModules[phase]...)
-}
-
-// AllPhaseModules returns copies of all phase execution chains.
-func (r *Registry) AllPhaseModules() [PHASE_SEQ_COUNT][]Module {
-	r.phase.ModuleLock()
-	defer r.phase.ModuleUnlock()
-
-	r.mustInitializedLocked()
-	return r.phaseModulesSnapshot()
-}
-
 // InternalGet returns a registered module by name.
 //
 // During Prepare, Registry.mu protects the registration map.
@@ -754,64 +690,6 @@ func (r *Registry) InternalNames() ([]string, status.Status) {
 	return order, status.OkStatus()
 }
 
-// InternalPhaseModules returns the executable modules registered for
-// a phase.
-//
-// Before initialization, the registration lock protects the lookup.
-// After Prepare, the token read lock protects the lookup.
-func (r *Registry) InternalPhaseModules(
-	phase PhaseSequence,
-) []Module {
-	if phase >= PHASE_SEQ_COUNT {
-		return nil
-	}
-
-	r.mu.RLock()
-
-	r.phase.ModuleLock()
-	current := r.phase.Phase
-
-	if current == RegistryPrepare {
-		r.phase.ModuleUnlock()
-		defer r.mu.RUnlock()
-
-		return append([]Module(nil), r.phaseModules[phase]...)
-	}
-
-	r.mu.RUnlock()
-	defer r.phase.ModuleUnlock()
-
-	if !r.internalLookupAllowedLocked() {
-		return nil
-	}
-
-	return append([]Module(nil), r.phaseModules[phase]...)
-}
-
-// InternalAllPhaseModules returns copies of all phase execution chains.
-func (r *Registry) InternalAllPhaseModules() [PHASE_SEQ_COUNT][]Module {
-	r.mu.RLock()
-
-	r.phase.ModuleLock()
-	current := r.phase.Phase
-
-	if current == RegistryPrepare {
-		r.phase.ModuleUnlock()
-		defer r.mu.RUnlock()
-
-		return r.phaseModulesSnapshot()
-	}
-
-	r.mu.RUnlock()
-	defer r.phase.ModuleUnlock()
-
-	if !r.internalLookupAllowedLocked() {
-		return [PHASE_SEQ_COUNT][]Module{}
-	}
-
-	return r.phaseModulesSnapshot()
-}
-
 // Debug returns a snapshot of Registry state.
 //
 // It is available throughout the Registry lifecycle.
@@ -896,17 +774,6 @@ func (r *Registry) modulesForOrderLocked(order []string) []Module {
 	return result
 }
 
-// phaseModulesSnapshot returns copies of all phase execution chains.
-func (r *Registry) phaseModulesSnapshot() [PHASE_SEQ_COUNT][]Module {
-	var result [PHASE_SEQ_COUNT][]Module
-
-	for i := range r.phaseModules {
-		result[i] = append([]Module(nil), r.phaseModules[i]...)
-	}
-
-	return result
-}
-
 // debugSnapshot builds a DebugSnapshot.
 //
 // The caller must hold the appropriate read lock.
@@ -919,15 +786,6 @@ func (r *Registry) debugSnapshot() DebugSnapshot {
 
 	for name := range r.modules {
 		snapshot.ModuleNames = append(snapshot.ModuleNames, name)
-	}
-
-	for i := range r.phaseModules {
-		for _, m := range r.phaseModules[i] {
-			snapshot.PhaseModules[i] = append(
-				snapshot.PhaseModules[i],
-				m.Name(),
-			)
-		}
 	}
 
 	return snapshot
